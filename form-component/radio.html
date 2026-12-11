@@ -1,0 +1,99 @@
+<html>
+     <head>
+         <meta charset="UTF-8">
+         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+         <title>Radio Button</title>
+     </head>
+     <body>
+
+<div class="radio-group">
+
+    <label class="custom-radio">
+        <input type="radio" name="gender" value="male">
+        <span class="radio-circle"></span>
+        Male
+    </label>
+
+    <label class="custom-radio">
+        <input type="radio" name="gender" value="female">
+        <span class="radio-circle"></span>
+        Female
+    </label>
+
+    <label class="custom-radio">
+        <input type="radio" name="gender" value="other">
+        <span class="radio-circle"></span>
+        Other
+    </label>
+
+</div>
+
+<style>
+.radio-group {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.custom-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    color: #333;
+}
+
+/* Hide visually, keep accessible */
+.custom-radio input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.radio-circle {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #777;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.radio-circle::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #2563eb;
+    transform: scale(0);
+    transition: transform 0.2s ease;
+}
+
+.custom-radio input:checked + .radio-circle {
+    border-color: #2563eb;
+}
+
+.custom-radio input:checked + .radio-circle::after {
+    transform: scale(1);
+}
+
+/* Keyboard focus */
+.custom-radio input:focus-visible + .radio-circle {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+/* Hover */
+.custom-radio:hover .radio-circle {
+    border-color: #2563eb;
+}
+</style>
+
+     </body>
+</html>
+
+

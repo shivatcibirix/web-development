@@ -8,7 +8,7 @@
  * matching watermarked file at the same relative location in destination.
  */
 
-require_once '../ImageWatermarker.php';
+require_once '../class/ImageWatermarker.php';
 
 $sourceDir      = __DIR__ . DIRECTORY_SEPARATOR . 'source';
 $destinationDir = __DIR__ . DIRECTORY_SEPARATOR . 'destination';
