@@ -4,75 +4,53 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minimal Accordion</title>
-<script>document.documentElement.classList.add('js');</script> <!-- without JS, all panels stay open -->
 <style>
-  /* ---------- Accordion CSS ---------- */
-  .accordion { max-width: 640px; margin: 2rem auto; font-family: system-ui, sans-serif; }
-  .accordion-item { border-bottom: 1px solid #ddd; }
-  .accordion-heading { margin: 0; font-size: 1rem; } /* use the heading level that fits your page */
-  .accordion-header {
-    width: 100%; padding: 1rem 0; display: flex; justify-content: space-between; align-items: center;
-    background: none; border: 0; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
-  }
-  .js .accordion-header::after { content: "+"; content: "+" / ""; /* empty alt: icon is not read aloud */ font-size: 1.25rem; transition: transform .25s; }
-  .js .accordion-item.is-open .accordion-header::after { transform: rotate(45deg); }
-  .accordion-header:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  /* Demo page only */
+  main { max-width: 640px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; }
+</style>
+<style data-library="details">
+/* ---------- wd-details ---------- */
+.wd-details { border-bottom: 1px solid #ddd; interpolate-size: allow-keywords; /* lets height animate to auto */ }
+.wd-details-header {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  box-sizing: border-box; min-height: 44px; padding: .5rem 0; overflow: clip; /* the rotated icon must not widen the page */
+  list-style: none; cursor: pointer;
+}
+.wd-details-header::-webkit-details-marker { display: none; }
+.wd-details-header::after { content: "+"; content: "+" / ""; /* empty alt: not read aloud */ font-size: 1.25rem; font-weight: 600; transition: transform .25s; }
+.wd-details[open] > .wd-details-header::after { transform: rotate(45deg); }
+.wd-details-header:focus-visible { outline: 3px solid var(--wd-accent, #1d4ed8); outline-offset: 2px; }
+.wd-details-title { margin: 0; font-size: 1rem; font-weight: 600; }
+.wd-details-content > :first-child { margin-top: 0; }
+.wd-details-content > :last-child { margin-bottom: 1rem; }
 
-  /* Smooth height via grid trick: no JS height calculation needed */
-  /* visibility: hidden keeps closed content away from screen readers and the Tab key */
-  .accordion-panel { display: grid; }
-  .js .accordion-panel { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility 0s linear .3s; }
-  .js .accordion-item.is-open .accordion-panel { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
-  .accordion-content { overflow: hidden; }
-  .accordion-content p { margin: 0 0 1rem; line-height: 1.6; }
+/* Browsers without ::details-content open it with no animation */
+.wd-details::details-content { height: 0; overflow: clip; transition: height .3s, content-visibility .3s allow-discrete; }
+.wd-details[open]::details-content { height: auto; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .js .accordion-panel, .js .accordion-header::after { transition: none; }
-  }
+@media (prefers-reduced-motion: reduce) {
+  .wd-details-header::after, .wd-details::details-content { transition: none; }
+}
 </style>
 </head>
 <body>
-
 <main>
 <h1>Minimal Accordion</h1>
 
-<!-- ---------- Accordion HTML ---------- -->
-<div class="accordion" data-single="true"> <!-- data-single="false" lets multiple items stay open -->
-  <div class="accordion-item is-open">
-    <h2 class="accordion-heading"><button type="button" class="accordion-header" aria-expanded="true">What is this?</button></h2>
-    <div class="accordion-panel"><div class="accordion-content"><p>A lightweight accordion with no dependencies.</p></div></div>
-  </div>
-  <div class="accordion-item">
-    <h2 class="accordion-heading"><button type="button" class="accordion-header" aria-expanded="false">How does it animate?</button></h2>
-    <div class="accordion-panel"><div class="accordion-content"><p>It transitions grid-template-rows from 0fr to 1fr, so it works with any content height.</p></div></div>
-  </div>
-  <div class="accordion-item">
-    <h2 class="accordion-heading"><button type="button" class="accordion-header" aria-expanded="false">Can I use it in WordPress?</button></h2>
-    <div class="accordion-panel"><div class="accordion-content"><p>Yes. Paste the markup into a Custom HTML block or a shortcode, and enqueue the CSS and JS.</p></div></div>
-  </div>
-</div>
+<!-- No JavaScript. Items with the same name close each other; remove name to let several stay open.
+     Use a different name for each accordion on the page. -->
+<details class="wd-details" name="faq" open>
+  <summary class="wd-details-header"><h2 class="wd-details-title">What is this?</h2></summary>
+  <div class="wd-details-content"><p>A lightweight accordion with no JavaScript.</p></div>
+</details>
+<details class="wd-details" name="faq">
+  <summary class="wd-details-header"><h2 class="wd-details-title">How does it work?</h2></summary>
+  <div class="wd-details-content"><p>It uses the browser's own details element, so the keyboard and screen reader support is built in.</p></div>
+</details>
+<details class="wd-details" name="faq">
+  <summary class="wd-details-header"><h2 class="wd-details-title">Can I use it in WordPress?</h2></summary>
+  <div class="wd-details-content"><p>Yes. Paste the markup into a Custom HTML block and add the CSS to your theme.</p></div>
+</details>
 </main>
-
-<!-- ---------- Accordion JS (vanilla, event delegation) ---------- -->
-<script>
-document.addEventListener('click', function (e) {
-  var btn = e.target.closest('.accordion-header');
-  if (!btn) return;
-
-  var item = btn.closest('.accordion-item');
-  var accordion = item.closest('.accordion');
-  var willOpen = !item.classList.contains('is-open');
-
-  if (accordion.dataset.single === 'true') {
-    accordion.querySelectorAll('.accordion-item.is-open').forEach(function (el) {
-      el.classList.remove('is-open');
-      el.querySelector('.accordion-header').setAttribute('aria-expanded', 'false');
-    });
-  }
-
-  item.classList.toggle('is-open', willOpen);
-  btn.setAttribute('aria-expanded', willOpen);
-});
-</script>
 </body>
 </html>

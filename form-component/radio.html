@@ -1,134 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
-     <head>
-         <meta charset="UTF-8">
-         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-         <title>Radio Button</title>
-     </head>
-     <body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio Button</title>
+<style data-library="radio">
+/* ---------- wd-radio ---------- */
+.wd-radio-group { display: flex; flex-wrap: wrap; gap: 0 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
+/* The question for the whole group, announced by screen readers */
+.wd-radio-legend { float: none; width: auto; margin: 0 0 8px; padding: 0; color: #333; font-size: 16px; font-weight: 600; }
+.wd-radio { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; color: #333; font-size: 16px; cursor: pointer; }
+/* Hidden visually, but still there for the keyboard and screen readers */
+.wd-radio-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 
-<main>
-<h1>Radio Button</h1>
-
-<fieldset class="radio-group">
-    <legend class="radio-legend">Gender</legend>
-
-    <label class="custom-radio">
-        <input type="radio" name="gender" value="male">
-        <span class="radio-circle"></span>
-        Male
-    </label>
-
-    <label class="custom-radio">
-        <input type="radio" name="gender" value="female">
-        <span class="radio-circle"></span>
-        Female
-    </label>
-
-    <label class="custom-radio">
-        <input type="radio" name="gender" value="other">
-        <span class="radio-circle"></span>
-        Other
-    </label>
-
-</fieldset>
-</main>
-
-<style>
-.radio-group {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-/* Announced by screen readers as the question for the whole group */
-.radio-legend {
-    margin-bottom: 8px;
-    padding: 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: #333;
-}
-
-.custom-radio {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    cursor: pointer;
-    font-size: 16px;
-    color: #333;
-}
-
-/* Hide visually, keep accessible */
-.custom-radio input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-}
-
-.radio-circle {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    border: 2px solid #777;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-}
-
-.radio-circle::after {
-    content: "";
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #2563eb;
-    transform: scale(0);
-    transition: transform 0.2s ease;
-}
-
-.custom-radio input:checked + .radio-circle {
-    border-color: #2563eb;
-}
-
-.custom-radio input:checked + .radio-circle::after {
-    transform: scale(1);
-}
-
-/* Keyboard focus */
-.custom-radio input:focus-visible + .radio-circle {
-    outline: 3px solid #1d4ed8; /* 6.7:1 on white */
-    outline-offset: 3px;
-}
-
-/* Hover */
-.custom-radio:hover .radio-circle {
-    border-color: #2563eb;
-}
+.wd-radio-circle { box-sizing: border-box; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 20px; height: 20px; border: 2px solid #777; border-radius: 50%; }
+.wd-radio-circle::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--wd-accent, #1d4ed8); transform: scale(0); transition: transform .2s; }
+.wd-radio:hover .wd-radio-circle, .wd-radio-input:checked + .wd-radio-circle { border-color: var(--wd-accent, #1d4ed8); }
+.wd-radio-input:checked + .wd-radio-circle::after { transform: none; }
+.wd-radio-input:focus-visible + .wd-radio-circle { outline: 3px solid var(--wd-accent, #1d4ed8); outline-offset: 3px; }
 
 /* High contrast mode replaces background colours, so set a system colour for the dot */
 @media (forced-colors: active) {
-    .radio-circle::after {
-        forced-color-adjust: none;
-        background: CanvasText;
-    }
+  .wd-radio-circle::after { forced-color-adjust: none; background: CanvasText; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-    .radio-circle::after {
-        transition: none;
-    }
+  .wd-radio-circle::after { transition: none; }
 }
 </style>
+</head>
+<body>
+<main>
+<h1>Radio Button</h1>
 
-     </body>
+<!-- Give each group its own name -->
+<fieldset class="wd-radio-group">
+  <legend class="wd-radio-legend">Gender</legend>
+  <label class="wd-radio">
+    <input type="radio" class="wd-radio-input" name="gender" value="male">
+    <span class="wd-radio-circle"></span>
+    Male
+  </label>
+  <label class="wd-radio">
+    <input type="radio" class="wd-radio-input" name="gender" value="female">
+    <span class="wd-radio-circle"></span>
+    Female
+  </label>
+  <label class="wd-radio">
+    <input type="radio" class="wd-radio-input" name="gender" value="other">
+    <span class="wd-radio-circle"></span>
+    Other
+  </label>
+</fieldset>
+</main>
+</body>
 </html>
-
-

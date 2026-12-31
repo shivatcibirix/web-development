@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabbing</title>
+<style data-library="tabs">
+/* ---------- wd-tabs ---------- */
+.wd-tabs { margin: 1rem 0; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1a1a1a; }
+.wd-tabs-nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 6px 0; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0; background: #f8fafc; }
+.wd-tabs-button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px 6px 0 0; background: none; color: #475569; font: inherit; font-weight: 500; cursor: pointer; }
+.wd-tabs-button:hover { color: #0f172a; }
+/* The underline marks the selected tab without relying on colour */
+.wd-tabs-button[aria-selected="true"] { background: #fff; color: var(--wd-accent, #1d4ed8); text-decoration: underline 3px; text-underline-offset: 6px; }
+.wd-tabs-button:focus-visible, .wd-tabs-panel:focus-visible { outline: 3px solid var(--wd-accent, #1d4ed8); outline-offset: -3px; }
+.wd-tabs-panel { padding: 1.25rem; animation: wd-tabs-fade .3s; } /* plays each time a panel is shown */
+@keyframes wd-tabs-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .wd-tabs-panel { animation: none; }
+}
+
+/* Avoid a flash of every panel before the script runs */
+@media (scripting: enabled) {
+  .wd-tabs:not([data-wd-ready]) > .wd-tabs-panel ~ .wd-tabs-panel { display: none; }
+}
+/* Without JavaScript, show all panels and no tab buttons */
+@media (scripting: none) {
+  .wd-tabs-nav { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Tabbing</h1>
+
+<!-- The first button opens the first panel, the second button the second panel, and so on.
+     Tabs can be nested. The script adds all IDs, roles and ARIA links. -->
+<div class="wd-tabs">
+  <div class="wd-tabs-nav" aria-label="Product information">
+    <button type="button" class="wd-tabs-button">Overview</button>
+    <button type="button" class="wd-tabs-button">Specifications</button>
+    <button type="button" class="wd-tabs-button">Settings</button>
+  </div>
+  <div class="wd-tabs-panel">
+    <h2>Overview</h2>
+    <p>General information about the product.</p>
+  </div>
+  <div class="wd-tabs-panel">
+    <h2>Specifications</h2>
+
+    <!-- Nested tabs -->
+    <div class="wd-tabs">
+      <div class="wd-tabs-nav" aria-label="Specifications">
+        <button type="button" class="wd-tabs-button">Hardware</button>
+        <button type="button" class="wd-tabs-button">Software</button>
+      </div>
+      <div class="wd-tabs-panel">
+        <h3>Hardware</h3>
+        <p>Processor and memory details.</p>
+      </div>
+      <div class="wd-tabs-panel">
+        <h3>Software</h3>
+        <p>Operating system details.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wd-tabs-panel">
+    <h2>Settings</h2>
+    <p>Product preferences.</p>
+  </div>
+</div>
+</main>
+
+<script data-library="core">
+/* wd core: identical in every component. Include it once per page. */
+window.wd = window.wd || (function () {
+  var components = [], count = 0;
+
+  function start(component, container) {
+    var roots = Array.from(container.querySelectorAll(component.selector));
+    if (container.matches && container.matches(component.selector)) roots.unshift(container);
+    roots.forEach(function (root) {
+      if (root.dataset.wdReady) return;
+      root.dataset.wdReady = 'true';
+      component.setup(root);
+    });
+  }
+
+  return {
+    // Unique ID for ARIA links
+    id: function (prefix) {
+      var id;
+      do { id = 'wd-' + prefix + '-' + (++count); } while (document.getElementById(id));
+      return id;
+    },
+    // Register a component and start every instance on the page
+    add: function (selector, setup) {
+      var component = { selector: selector, setup: setup };
+      components.push(component);
+      if (document.readyState !== 'loading') start(component, document);
+      else document.addEventListener('DOMContentLoaded', function () { start(component, document); });
+    },
+    // Start all components inside HTML added later, for example by AJAX
+    init: function (container) {
+      components.forEach(function (component) { start(component, container || document); });
+    }
+  };
+})();
+</script>
+<script data-library="tabs">
+/* ---------- wd-tabs ---------- */
+wd.add('.wd-tabs', function (root) {
+  // :scope > keeps nested tabs separate from their parent
+  var nav    = root.querySelector(':scope > .wd-tabs-nav');
+  var tabs   = Array.from(root.querySelectorAll(':scope > .wd-tabs-nav > .wd-tabs-button'));
+  var panels = root.querySelectorAll(':scope > .wd-tabs-panel');
+  if (!tabs.length || tabs.length !== panels.length) {
+    console.warn('wd-tabs: each button needs one panel', root);
+    return;
+  }
+
+  function select(index) {
+    tabs.forEach(function (tab, i) {
+      tab.setAttribute('aria-selected', i === index);
+      tab.tabIndex = i === index ? 0 : -1; // Tab key reaches only the selected tab
+      panels[i].hidden = i !== index;
+    });
+  }
+
+  nav.setAttribute('role', 'tablist');
+  tabs.forEach(function (tab, i) {
+    var panel = panels[i];
+    if (!tab.id) tab.id = wd.id('tabs-button');
+    if (!panel.id) panel.id = wd.id('tabs-panel');
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.tabIndex = 0;
+  });
+
+  nav.addEventListener('click', function (e) {
+    var tab = e.target.closest('.wd-tabs-button');
+    if (tab) select(tabs.indexOf(tab));
+  });
+
+  nav.addEventListener('keydown', function (e) {
+    var i = tabs.indexOf(e.target);
+    var next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (i < 0 || next === undefined) return;
+    e.preventDefault();
+    next = (next + tabs.length) % tabs.length;
+    select(next);
+    tabs[next].focus();
+  });
+
+  // data-start="2" opens the second tab first
+  select(tabs[root.dataset.start - 1] ? root.dataset.start - 1 : 0);
+});
+</script>
+</body>
+</html>

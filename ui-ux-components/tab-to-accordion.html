@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab to Accordion</title>
+<style data-library="tab-accordion">
+/* ---------- wd-tab-accordion ---------- */
+.wd-tab-accordion { margin: 1rem 0; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1a1a1a; }
+.wd-tab-accordion-title { margin: 0; font-size: 1rem; font-weight: 600; }
+.wd-tab-accordion-title ~ .wd-tab-accordion-title { border-top: 1px solid #e2e8f0; }
+.wd-tab-accordion-panel { padding: 1.25rem; }
+:is(.wd-tab-accordion-panel, .wd-tab-accordion-content) > :first-child { margin-top: 0; }
+:is(.wd-tab-accordion-panel, .wd-tab-accordion-content) > :last-child { margin-bottom: 0; }
+
+/* The script adds the role and the inner content element */
+.wd-tab-accordion-panel[role] { padding-inline: 0; }
+.wd-tab-accordion-content { padding-inline: 1.25rem; }
+
+/* Accordion: the panel slides open. visibility keeps closed content away from screen readers
+   and the Tab key; its delay lets the closing animation play. */
+.wd-tab-accordion-panel[role="group"] {
+  display: grid; grid-template: 0fr / minmax(0, 1fr); padding-block: 0; visibility: hidden;
+  transition: grid-template-rows .3s, padding .3s, visibility 0s .3s;
+}
+.wd-tab-accordion-panel[role="group"].is-open { grid-template-rows: 1fr; padding-block: 1.25rem; visibility: visible; transition-delay: 0s; }
+.wd-tab-accordion-panel[role="group"] > .wd-tab-accordion-content { overflow: hidden; }
+.wd-tab-accordion-button {
+  box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  width: 100%; min-height: 44px; padding: .5rem 1.25rem; overflow: clip; /* the rotated icon must not widen the page */
+  border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.wd-tab-accordion-button[aria-expanded]::after { content: "+"; content: "+" / ""; /* empty alt: not read aloud */ font-size: 1.25rem; transition: transform .25s; }
+.wd-tab-accordion-button[aria-expanded="true"]::after { transform: rotate(45deg); }
+.wd-tab-accordion-button:focus-visible, .wd-tab-accordion-panel:focus-visible { outline: 3px solid var(--wd-accent, #1d4ed8); outline-offset: -3px; }
+
+/* Tabs. The script adds is-tabs on wide screens. */
+.wd-tab-accordion.is-tabs > .wd-tab-accordion-nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 6px 0; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0; background: #f8fafc; }
+.wd-tab-accordion-button[role="tab"] { width: auto; border-radius: 6px 6px 0 0; color: #475569; font-weight: 500; }
+.wd-tab-accordion-button[aria-selected="false"]:hover { color: #0f172a; }
+/* The underline marks the selected tab without relying on colour */
+.wd-tab-accordion-button[aria-selected="true"] { background: #fff; color: var(--wd-accent, #1d4ed8); text-decoration: underline 3px; text-underline-offset: 6px; }
+
+.wd-tab-accordion-panel[role="tabpanel"] { animation: wd-tab-accordion-fade .3s; }
+.wd-tab-accordion-panel[role="tabpanel"]:not(.is-open) { display: none; }
+@keyframes wd-tab-accordion-fade { from { opacity: 0; } }
+
+/* Avoid a flash of every panel before the script runs */
+@media (scripting: enabled) {
+  .wd-tab-accordion:not([data-wd-ready]) > .wd-tab-accordion-panel ~ .wd-tab-accordion-panel { display: none; }
+}
+/* Without JavaScript: plain titles, all content visible */
+@media (scripting: none) {
+  .wd-tab-accordion-title { padding: 1.25rem 1.25rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-tab-accordion-button[aria-expanded]::after, .wd-tab-accordion-panel[role] { transition: none; animation: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Tab to Accordion</h1>
+
+<!-- Tabs from 768px, an accordion below it. Each title is followed by its panel.
+     The script turns the titles into buttons and adds all IDs, roles and ARIA links. -->
+<div class="wd-tab-accordion" data-label="Product information">
+  <h2 class="wd-tab-accordion-title">Overview</h2>
+  <div class="wd-tab-accordion-panel">
+    <p>General information about the product.</p>
+  </div>
+
+  <h2 class="wd-tab-accordion-title">Delivery</h2>
+  <div class="wd-tab-accordion-panel">
+    <p>Delivery takes 5 to 7 days. <a href="#delivery">Read more about delivery</a></p>
+  </div>
+
+  <h2 class="wd-tab-accordion-title">Returns</h2>
+  <div class="wd-tab-accordion-panel">
+    <p>Returns are free for 30 days.</p>
+  </div>
+</div>
+</main>
+
+<script data-library="core">
+/* wd core: identical in every component. Include it once per page. */
+window.wd = window.wd || (function () {
+  var components = [], count = 0;
+
+  function start(component, container) {
+    var roots = Array.from(container.querySelectorAll(component.selector));
+    if (container.matches && container.matches(component.selector)) roots.unshift(container);
+    roots.forEach(function (root) {
+      if (root.dataset.wdReady) return;
+      root.dataset.wdReady = 'true';
+      component.setup(root);
+    });
+  }
+
+  return {
+    // Unique ID for ARIA links
+    id: function (prefix) {
+      var id;
+      do { id = 'wd-' + prefix + '-' + (++count); } while (document.getElementById(id));
+      return id;
+    },
+    // Register a component and start every instance on the page
+    add: function (selector, setup) {
+      var component = { selector: selector, setup: setup };
+      components.push(component);
+      if (document.readyState !== 'loading') start(component, document);
+      else document.addEventListener('DOMContentLoaded', function () { start(component, document); });
+    },
+    // Start all components inside HTML added later, for example by AJAX
+    init: function (container) {
+      components.forEach(function (component) { start(component, container || document); });
+    }
+  };
+})();
+</script>
+<script data-library="tab-accordion">
+/* ---------- wd-tab-accordion ---------- */
+wd.add('.wd-tab-accordion', function (root) {
+  // :scope > leaves out a tab accordion nested inside a panel
+  var titles = Array.from(root.querySelectorAll(':scope > .wd-tab-accordion-title'));
+  var panels = root.querySelectorAll(':scope > .wd-tab-accordion-panel');
+  if (!titles.length || titles.length !== panels.length) {
+    console.warn('wd-tab-accordion: each title needs one panel', root);
+    return;
+  }
+
+  var wide = window.matchMedia('(min-width: ' + (parseInt(root.dataset.tabsFrom, 10) || 768) + 'px)');
+  var current = titles[root.dataset.start - 1] ? root.dataset.start - 1 : 0; // -1 when all are closed
+
+  var nav = document.createElement('div');
+  nav.className = 'wd-tab-accordion-nav';
+  nav.setAttribute('role', 'tablist');
+  if (root.dataset.label) nav.setAttribute('aria-label', root.dataset.label);
+  root.prepend(nav);
+
+  var buttons = titles.map(function (title, i) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'wd-tab-accordion-button';
+    button.id = wd.id('tab-accordion-button');
+    button.append.apply(button, title.childNodes);
+    if (!panels[i].id) panels[i].id = wd.id('tab-accordion-panel');
+    button.setAttribute('aria-controls', panels[i].id);
+    panels[i].setAttribute('aria-labelledby', button.id);
+
+    var content = document.createElement('div');
+    content.className = 'wd-tab-accordion-content';
+    content.append.apply(content, panels[i].childNodes);
+    panels[i].append(content);
+
+    button.addEventListener('click', function () {
+      show(!wide.matches && i === current ? -1 : i); // an open accordion item closes, a tab stays open
+      keepInView(button, performance.now() + 400); // a little longer than the CSS transition
+    });
+    return button;
+  });
+
+  // A long panel closing above can move the button off the screen, so check on every frame until it has closed
+  function keepInView(button, end) {
+    if (button.getBoundingClientRect().top < 0) button.scrollIntoView({ behavior: 'instant' });
+    if (performance.now() < end) requestAnimationFrame(function () { keepInView(button, end); });
+  }
+
+  function show(index) {
+    current = index;
+    buttons.forEach(function (button, i) {
+      var open = i === index;
+      button.setAttribute(wide.matches ? 'aria-selected' : 'aria-expanded', open);
+      button.tabIndex = wide.matches && !open ? -1 : 0; // as tabs, the Tab key reaches only the selected one
+      panels[i].classList.toggle('is-open', open);
+    });
+  }
+
+  // Tabs and accordions need different roles and structure, so CSS alone can't switch between them
+  function layout() {
+    var tabs = wide.matches;
+    var focused = document.activeElement;
+    root.classList.toggle('is-tabs', tabs);
+    nav.hidden = !tabs;
+    buttons.forEach(function (button, i) {
+      (tabs ? nav : titles[i]).append(button);
+      titles[i].hidden = tabs;
+      button.removeAttribute(tabs ? 'aria-expanded' : 'aria-selected');
+      if (tabs) button.setAttribute('role', 'tab');
+      else button.removeAttribute('role');
+      panels[i].setAttribute('role', tabs ? 'tabpanel' : 'group');
+      if (tabs) panels[i].tabIndex = 0;
+      else panels[i].removeAttribute('tabindex');
+    });
+    show(tabs ? Math.max(current, 0) : current);
+    if (buttons.includes(focused)) focused.focus(); // moving a button drops its focus
+  }
+
+  nav.addEventListener('keydown', function (e) {
+    var i = buttons.indexOf(e.target);
+    var next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: buttons.length - 1 }[e.key];
+    if (i < 0 || next === undefined) return;
+    e.preventDefault();
+    next = (next + buttons.length) % buttons.length;
+    show(next);
+    buttons[next].focus();
+  });
+
+  wide.addEventListener('change', layout);
+  layout();
+});
+</script>
+</body>
+</html>

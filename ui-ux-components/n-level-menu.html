@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N-level menu</title>
+<style>
+  /* Demo page only */
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f4f7f6; }
+  main { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+
+</style>
+<style data-library="main-nav">
+  /* ---------- wd-main-nav ---------- */
+  .wd-main-nav {
+    --wd-main-nav-bg: #22716d;
+    --wd-main-nav-active: #1b5b58; /* hover, open and submenu background */
+    --wd-main-nav-text: #fff;
+    --wd-main-nav-line: rgba(255, 255, 255, .2);
+    --wd-main-nav-focus: #ffeb3b;
+    --wd-main-nav-speed: .3s;
+    --wd-main-nav-depth: 0; /* set by the script */
+    background: var(--wd-main-nav-bg);
+    color: var(--wd-main-nav-text);
+  }
+  .wd-main-nav *, .wd-main-nav { box-sizing: border-box; }
+  .wd-main-nav ul { margin: 0; padding: 0; list-style: none; }
+  .wd-main-nav a { display: block; padding: 14px 16px; }
+  .wd-main-nav a, .wd-main-nav a:hover { color: inherit; text-decoration: none; } /* :hover too, because websites often set it */
+  .wd-main-nav button {
+    display: flex; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 44px; margin: 0; padding: 0;
+    border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .wd-main-nav a:focus-visible,
+  .wd-main-nav button:focus-visible { outline: 3px solid var(--wd-main-nav-focus); outline-offset: -3px; }
+
+  /* Chevron: points right by default */
+  .wd-main-nav-toggle::before,
+  .wd-main-nav-back::before {
+    content: ""; width: 8px; height: 8px;
+    border: solid; border-width: 2px 2px 0 0; transform: rotate(45deg);
+  }
+
+  /* data-wd-ready is added by the script. Without it the list stays open on mobile. */
+  .wd-main-nav[data-wd-ready] ul ul { display: none; }
+  .wd-main-nav[data-wd-ready] .is-open > ul { display: block; }
+  .wd-main-nav-heading { display: block; padding: 14px 16px; font-weight: 700; }
+
+  @media (max-width: 991.98px) {
+    .wd-main-nav:not([data-wd-ready]) ul ul { padding-left: 1rem; }
+    .wd-main-nav .wd-main-nav-open,
+    .wd-main-nav .wd-main-nav-close { gap: 10px; margin-left: auto; padding: 0 16px; }
+    .wd-main-nav .wd-main-nav-close {
+      position: sticky; z-index: 1; top: 0; width: 100%; justify-content: flex-end;
+      border-bottom: 1px solid var(--wd-main-nav-line); background: var(--wd-main-nav-bg);
+    }
+    /* Hamburger: the borders are the outer lines, the gradient is the middle one */
+    .wd-main-nav-open::before {
+      content: ""; box-sizing: border-box; width: 20px; height: 16px;
+      border: solid; border-width: 2px 0;
+      background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+    }
+    .wd-main-nav-close::before { content: "\00d7" / ""; font-size: 1.75rem; line-height: 1; }
+
+    .wd-main-nav-panel {
+      position: fixed; z-index: 1000; top: 0; right: 0;
+      width: 320px; max-width: 100%; height: 100vh; height: 100dvh;
+      overflow: hidden auto; overscroll-behavior: contain;
+      background: var(--wd-main-nav-bg);
+      visibility: hidden; transform: translateX(100%);
+      transition: transform var(--wd-main-nav-speed), visibility 0s var(--wd-main-nav-speed);
+    }
+    .wd-main-nav.is-menu-open > .wd-main-nav-panel {
+      visibility: visible; transform: none; transition: transform var(--wd-main-nav-speed);
+    }
+    /* Backdrop. A click on it reaches the nav, which closes the menu. */
+    .wd-main-nav::before {
+      content: ""; position: fixed; z-index: 999; inset: 0; background: rgba(0, 0, 0, .5);
+      visibility: hidden; opacity: 0; transition: opacity var(--wd-main-nav-speed), visibility var(--wd-main-nav-speed);
+    }
+    .wd-main-nav.is-menu-open::before { visibility: visible; opacity: 1; }
+    html:has(.wd-main-nav.is-menu-open) { overflow: hidden; }
+
+    .wd-main-nav-panel > ul {
+      position: relative;
+      transform: translateX(calc(var(--wd-main-nav-depth) * -100%));
+      transition: transform var(--wd-main-nav-speed);
+    }
+    .wd-main-nav li { border-bottom: 1px solid var(--wd-main-nav-line); }
+    .wd-main-nav[data-wd-ready] li { display: flex; }
+    .wd-main-nav[data-wd-ready] a { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+    /* Each submenu sits one panel to the right of its parent list.
+       allow-discrete keeps a closing panel visible until the slide ends. */
+    .wd-main-nav[data-wd-ready] ul ul {
+      position: absolute; top: 0; left: 100%; width: 100%;
+      transition: display var(--wd-main-nav-speed) allow-discrete;
+    }
+
+    /* Lists that have slid out of view must not take keyboard focus.
+       The delay hides them only after the slide. */
+    .wd-main-nav .is-covered > li > :not(ul) {
+      visibility: hidden; transition: visibility 0s var(--wd-main-nav-speed);
+    }
+
+    .wd-main-nav .wd-main-nav-toggle { width: 52px; border-left: 1px solid var(--wd-main-nav-line); background: rgba(0, 0, 0, .1); }
+    .wd-main-nav .wd-main-nav-back {
+      flex: 1; justify-content: flex-start; gap: 10px; padding: 12px 16px;
+      background: var(--wd-main-nav-active); font-weight: 600; text-align: left;
+    }
+    .wd-main-nav .wd-main-nav-back::before { transform: rotate(-135deg); }
+
+    /* Mega menu: one panel, columns stacked */
+    .wd-main-nav .wd-main-nav-mega > ul > li:not(.wd-main-nav-back-item) { display: block; border-bottom: 0; }
+    .wd-main-nav .wd-main-nav-mega ul ul { position: static; display: block; width: auto; padding-left: 1rem; }
+  }
+
+  @media (min-width: 992px) {
+    .wd-main-nav .wd-main-nav-open,
+    .wd-main-nav .wd-main-nav-close,
+    .wd-main-nav .wd-main-nav-back-item { display: none; }
+
+    :is(.wd-main-nav, .wd-main-nav-panel) > ul {
+      position: relative; display: flex; flex-wrap: wrap; max-width: 1200px; margin: 0 auto;
+    }
+    .wd-main-nav li { position: relative; display: flex; }
+    .wd-main-nav a { flex: 1; white-space: nowrap; }
+    .wd-main-nav li:hover, .wd-main-nav .is-open { background: var(--wd-main-nav-active); }
+    .wd-main-nav ul ul {
+      display: none; position: absolute; z-index: 500; top: 100%; left: 0; min-width: 220px;
+      background: var(--wd-main-nav-active); box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+      animation: wd-main-nav-drop .2s;
+    }
+    .wd-main-nav ul ul ul { top: 0; left: 100%; }
+    .wd-main-nav ul ul li:hover, .wd-main-nav ul ul .is-open { background: var(--wd-main-nav-bg); }
+    .wd-main-nav ul ul li + li { border-top: 1px solid var(--wd-main-nav-line); }
+
+    /* Added by the script when a submenu would leave the screen */
+    .wd-main-nav ul .is-flipped { left: auto; right: 0; }
+    .wd-main-nav ul ul .is-flipped { right: 100%; }
+
+    .wd-main-nav .wd-main-nav-toggle { min-width: 36px; }
+    .wd-main-nav-panel > ul > li > .wd-main-nav-toggle::before { transform: translateY(-2px) rotate(135deg); }
+
+    /* Script off or failed */
+    .wd-main-nav:not([data-wd-ready]) li:hover > ul,
+    .wd-main-nav:not([data-wd-ready]) li:focus-within > ul { display: block; }
+
+    /* Mega menu: as wide as the menu bar, because the list, not the item, positions it */
+    .wd-main-nav .wd-main-nav-mega { position: static; }
+    .wd-main-nav .wd-main-nav-mega.is-open > ul,
+    .wd-main-nav:not([data-wd-ready]) .wd-main-nav-mega:hover > ul,
+    .wd-main-nav:not([data-wd-ready]) .wd-main-nav-mega:focus-within > ul {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;
+      width: 100%; padding: 1rem;
+    }
+    .wd-main-nav .wd-main-nav-mega ul li:not(.wd-main-nav-back-item) { display: block; border: 0; }
+    .wd-main-nav .wd-main-nav-mega ul li:hover { background: none; }
+    .wd-main-nav .wd-main-nav-mega ul ul {
+      position: static; display: block; min-width: 0; box-shadow: none; animation: none;
+    }
+    .wd-main-nav .wd-main-nav-mega ul a { white-space: normal; }
+    .wd-main-nav .wd-main-nav-mega ul ul a { padding: 10px 16px; }
+    .wd-main-nav .wd-main-nav-mega ul a:hover { background: var(--wd-main-nav-bg); }
+  }
+
+  @keyframes wd-main-nav-drop { from { opacity: 0; transform: translateY(-8px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wd-main-nav { --wd-main-nav-speed: 0s; }
+    .wd-main-nav ul ul { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="wd-main-nav" aria-label="Main">
+  <ul>
+    <li><a href="#item-1">Item 1</a>
+      <ul>
+        <li><a href="#item-1-1">Item 1.1</a></li>
+        <li><a href="#item-1-2">Item 1.2</a>
+          <ul>
+            <li><a href="#item-1-2-1">Item 1.2.1</a></li>
+            <li><a href="#item-1-2-2">Item 1.2.2</a>
+              <ul>
+                <li><a href="#item-1-2-2-1">Item 1.2.2.1</a></li>
+                <li><a href="#item-1-2-2-2">Item 1.2.2.2</a>
+                  <ul>
+                    <li><a href="#item-1-2-2-2-1">Item 1.2.2.2.1</a></li>
+                    <li><a href="#item-1-2-2-2-2">Item 1.2.2.2.2</a></li>
+                  </ul>
+                </li>
+                <li><a href="#item-1-2-2-3">Item 1.2.2.3</a></li>
+              </ul>
+            </li>
+            <li><a href="#item-1-2-3">Item 1.2.3</a></li>
+          </ul>
+        </li>
+        <li><a href="#item-1-3">Item 1.3</a></li>
+        <li><a href="#item-1-4">Item 1.4</a></li>
+      </ul>
+    </li>
+    <li><a href="#item-2">Item 2</a></li>
+    <li><a href="#item-3">Item 3</a>
+      <ul>
+        <li><a href="#item-3-1">Item 3.1</a></li>
+        <li><a href="#item-3-2">Item 3.2</a>
+          <ul>
+            <li><a href="#item-3-2-1">Item 3.2.1</a></li>
+            <li><a href="#item-3-2-2">Item 3.2.2</a></li>
+            <li><a href="#item-3-2-3">Item 3.2.3</a></li>
+          </ul>
+        </li>
+        <li><a href="#item-3-3">Item 3.3</a></li>
+      </ul>
+    </li>
+    <li class="wd-main-nav-mega"><a href="#mega">Mega menu</a>
+      <ul>
+        <li><a class="wd-main-nav-heading" href="#mega-1">Column 1</a>
+          <ul>
+            <li><a href="#mega-1-1">Link 1.1</a></li>
+            <li><a href="#mega-1-2">Link 1.2</a></li>
+            <li><a href="#mega-1-3">Link 1.3</a></li>
+            <li><a href="#mega-1-4">Link 1.4</a></li>
+          </ul>
+        </li>
+        <li><span class="wd-main-nav-heading">Column 2</span>
+          <ul>
+            <li><a href="#mega-2-1">Link 2.1</a></li>
+            <li><a href="#mega-2-2">Link 2.2</a></li>
+            <li><a href="#mega-2-3">Link 2.3</a></li>
+          </ul>
+        </li>
+        <li><span class="wd-main-nav-heading">Column 3</span>
+          <ul>
+            <li><a href="#mega-3-1">Link 3.1</a></li>
+            <li><a href="#mega-3-2">Link 3.2</a></li>
+            <li><a href="#mega-3-3">Link 3.3</a></li>
+            <li><a href="#mega-3-4">Link 3.4</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+<main>
+  <h1>N-level menu</h1>
+  <p>Sliding panels below 992px, dropdowns from 992px.</p>
+</main>
+
+<script data-library="core">
+/* wd core: identical in every component. Include it once per page. */
+window.wd = window.wd || (function () {
+  var components = [], count = 0;
+
+  function start(component, container) {
+    var roots = Array.from(container.querySelectorAll(component.selector));
+    if (container.matches && container.matches(component.selector)) roots.unshift(container);
+    roots.forEach(function (root) {
+      if (root.dataset.wdReady) return;
+      root.dataset.wdReady = 'true';
+      component.setup(root);
+    });
+  }
+
+  return {
+    // Unique ID for ARIA links
+    id: function (prefix) {
+      var id;
+      do { id = 'wd-' + prefix + '-' + (++count); } while (document.getElementById(id));
+      return id;
+    },
+    // Register a component and start every instance on the page
+    add: function (selector, setup) {
+      var component = { selector: selector, setup: setup };
+      components.push(component);
+      if (document.readyState !== 'loading') start(component, document);
+      else document.addEventListener('DOMContentLoaded', function () { start(component, document); });
+    },
+    // Start all components inside HTML added later, for example by AJAX
+    init: function (container) {
+      components.forEach(function (component) { start(component, container || document); });
+    }
+  };
+})();
+</script>
+<script data-library="main-nav">
+/* ---------- wd-main-nav ---------- */
+wd.add('.wd-main-nav', function (nav) {
+  var desktop = window.matchMedia('(min-width: 992px)'); // keep equal to the CSS breakpoint
+  var list = nav.querySelector('ul');
+  if (!list) return;
+
+  function makeButton(name, text) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'wd-main-nav-' + name;
+    button.textContent = text;
+    return button;
+  }
+
+  var panel = document.createElement('div');
+  panel.className = 'wd-main-nav-panel';
+  panel.id = wd.id('main-nav');
+  var openButton = makeButton('open', 'Menu');
+  openButton.setAttribute('aria-expanded', 'false');
+  openButton.setAttribute('aria-controls', panel.id);
+  var closeButton = makeButton('close', 'Close');
+  nav.insertBefore(openButton, list);
+  nav.insertBefore(panel, list);
+  panel.append(closeButton, list);
+
+  nav.querySelectorAll('li > ul').forEach(function (sub) {
+    var item = sub.parentNode;
+    if (item.parentNode.closest('.wd-main-nav-mega')) return; // mega menu columns are always open
+    var label = item.firstElementChild.textContent.trim();
+    if (!sub.id) sub.id = wd.id('main-nav');
+
+    var toggle = makeButton('toggle', '');
+    toggle.setAttribute('aria-label', label + ' submenu');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', sub.id);
+    item.insertBefore(toggle, sub);
+
+    var backItem = document.createElement('li');
+    backItem.className = 'wd-main-nav-back-item';
+    backItem.appendChild(makeButton('back', 'Back to ' + label));
+    sub.insertBefore(backItem, sub.firstChild);
+  });
+
+  function toggleOf(item) { return item.querySelector(':scope > .wd-main-nav-toggle'); }
+
+  function set(item, open) {
+    // Only one branch is open at a time, so close siblings, or descendants when closing
+    (open ? item.parentNode : item).querySelectorAll('.is-open').forEach(function (other) {
+      if (other !== item) mark(other, false);
+    });
+    mark(item, open);
+    nav.style.setProperty('--wd-main-nav-depth', nav.querySelectorAll('.is-open').length);
+  }
+
+  function mark(item, open) {
+    var sub = item.querySelector(':scope > ul');
+    item.classList.toggle('is-open', open);
+    item.parentNode.classList.toggle('is-covered', open);
+    toggleOf(item).setAttribute('aria-expanded', open);
+    sub.classList.remove('is-flipped');
+    if (open && desktop.matches && sub.getBoundingClientRect().right > document.documentElement.clientWidth) {
+      sub.classList.add('is-flipped');
+    }
+  }
+
+  function closeAll() {
+    nav.querySelectorAll('.is-open').forEach(function (item) { set(item, false); });
+  }
+
+  // preventScroll: the target may still be off-screen, and scrolling to it would break the slide
+  function focus(element) { element.focus({ preventScroll: true }); }
+
+  // The whole menu on mobile
+  function setMenu(open) {
+    nav.classList.toggle('is-menu-open', open);
+    openButton.setAttribute('aria-expanded', open);
+    if (!open) closeAll();
+  }
+
+  function closeMenu() {
+    setMenu(false);
+    focus(openButton);
+  }
+
+  function openPanel(item) {
+    item.menuScroll = panel.scrollTop;
+    set(item, true);
+    panel.scrollTop = 0;
+    focus(item.querySelector('.wd-main-nav-back'));
+  }
+
+  function closePanel(item) {
+    set(item, false);
+    panel.scrollTop = item.menuScroll || 0;
+    focus(toggleOf(item));
+  }
+
+  nav.addEventListener('click', function (event) {
+    if (event.target === nav && nav.classList.contains('is-menu-open')) return closeMenu(); // backdrop
+    // A link to a section of this page would otherwise leave the menu covering it
+    if (event.target.closest('a[href]:not([href="#"])')) return setMenu(false);
+    var button = event.target.closest('button');
+    if (!button) return;
+    if (button === openButton) {
+      setMenu(true);
+      focus(closeButton);
+    } else if (button === closeButton) {
+      closeMenu();
+    } else if (button.classList.contains('wd-main-nav-back')) {
+      closePanel(button.closest('.is-open'));
+    } else if (button.classList.contains('wd-main-nav-toggle')) {
+      var item = button.parentNode;
+      if (desktop.matches) set(item, !item.classList.contains('is-open'));
+      else openPanel(item);
+    }
+  });
+
+  // Hover is handled here, not in CSS, so that aria-expanded stays correct and Esc can close it
+  nav.querySelectorAll('li').forEach(function (item) {
+    if (!toggleOf(item)) return;
+    item.addEventListener('pointerenter', function (event) {
+      if (desktop.matches && event.pointerType === 'mouse') set(item, true);
+    });
+    item.addEventListener('pointerleave', function (event) {
+      // Don't close a submenu that a keyboard user is in
+      if (desktop.matches && event.pointerType === 'mouse' && !item.querySelector(':focus-visible')) set(item, false);
+    });
+  });
+
+  nav.addEventListener('focusout', function (event) {
+    if (!event.relatedTarget) return;
+    if (!desktop.matches) {
+      if (event.target !== openButton && !panel.contains(event.relatedTarget)) setMenu(false);
+      return;
+    }
+    nav.querySelectorAll('.is-open').forEach(function (item) {
+      if (!item.contains(event.relatedTarget)) set(item, false);
+    });
+  });
+
+  document.addEventListener('pointerdown', function (event) {
+    if (desktop.matches && !nav.contains(event.target)) closeAll();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    var open = nav.querySelectorAll('.is-open');
+    var item = open[open.length - 1];
+    if (!item) {
+      if (nav.classList.contains('is-menu-open')) closeMenu();
+      return;
+    }
+    var focusInside = item.contains(document.activeElement);
+    if (desktop.matches) {
+      set(item, false);
+      if (focusInside) focus(toggleOf(item));
+    } else if (focusInside) {
+      closePanel(item);
+    }
+  });
+
+  desktop.addEventListener('change', function () { setMenu(false); });
+});
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Development notes
 
-Read these notes before building or changing any component. The first three are the owner's requirements and apply to every component.
+Read these notes before building or changing any component. Sections 1 to 6 are the owner's requirements and apply to every component.
 
 ## 1. Every component must be accessible
 
@@ -11,109 +11,266 @@ Read these notes before building or changing any component. The first three are 
 ## 2. Every component must work many times on one page
 
 - Initialize by class name or `data-*` attribute, **never by ID**.
-- Loop over every match. `document.querySelector('.tabs')` finds only the first one.
+- Loop over every match. `document.querySelector('.wd-tabs')` finds only the first one.
 - Search inside the current component (`root.querySelector`), not the whole document.
-- Keep state inside each instance, not in global variables.
-- Using one instance must not change another.
-- Don't style by ID.
+- If a component can be nested in itself, use `:scope >` so the outer one ignores the inner one.
+- Keep state inside each instance, not in global variables. Using one instance must not change another.
 
-**IDs are still needed for accessibility links** such as `aria-controls`, `aria-labelledby`, `aria-describedby` and `<label for>`. They must be unique on the page, so create them in JavaScript when the markup has none. Never use them to find or start a component.
+**IDs are still needed for accessibility links** such as `aria-controls`, `aria-labelledby`, `aria-describedby` and `<label for>`. They must be unique on the page, so create them with `wd.id()` when the markup has none. Never use them to style, find or start a component.
 
 **Radio buttons:** each group needs its own `name`. Two groups with the same `name` in one form act as a single group.
 
-### Standard pattern
+## 3. Keep the code small and simple
 
-This small show/hide component follows the rules above. Use the same structure for new components.
+- Write as little code as possible, so the CSS and JavaScript files stay small.
+- **Do not use JavaScript for anything CSS can do**, such as hover effects, animation, sticky position and responsive layout.
+- Check for a built-in HTML feature first: `<details>`, `<dialog>`, `popover`, `<input type="range">`.
+- Use JavaScript only where behaviour or accessibility needs it, such as keyboard support or `aria-expanded`.
+
+**The code must be as simple as possible, so any developer can read and edit it.** Small means no unnecessary code, not shortened code. If a shorter version is harder to understand, use the clearer one.
+
+- Use clear names: `openItem`, not `current` or `x`.
+- Use normal `if / else`. Use `a ? b : c` only for one very simple choice, and never put one inside another.
+- Do one step per line, and one job per function.
+- Avoid clever tricks. If one is really needed, explain it in a comment.
+- Write comments in plain words, and say why the code is needed.
+
+```js
+// Hard to edit
+show(!wide.matches && i === current ? -1 : i);
+
+// Easy to edit
+if (isAccordion() && alreadyOpen) {
+  showItem(NONE); // clicking an open accordion item closes it
+} else {
+  showItem(i);
+}
+```
+
+## 4. Every component must work alone and in one shared library
+
+Each component works on its own. The owner will also merge all or some of them into one library, like Bootstrap. No component may break another, or the website it is added to.
+
+### Names
+
+Everything visible outside the component starts with the prefix `wd-` and the component name. Without a prefix, names such as `.modal` and `.accordion` clash with Bootstrap and many themes.
+
+| Item | Format | Example |
+|---|---|---|
+| Class | `wd-<component>`, `wd-<component>-<part>` | `.wd-tabs`, `.wd-tabs-panel` |
+| CSS variable | `--wd-<component>-<name>` | `--wd-modal-width` |
+| `@keyframes` | `wd-<component>-<name>` | `wd-main-nav-drop` |
+| Attribute found from `document` | `data-wd-<component>-<name>` | `data-wd-modal-open` |
+| Option on the component's own element | `data-<name>` | `data-single="true"` |
+| State class | `is-<state>`, always joined to a component class in CSS | `.wd-accordion-item.is-open` |
+| Custom event | `wd-<component>:<action>` | `wd-modal:open` |
+
+Check this list before naming a component, and add each new one:
+
+| Class prefix | File |
+|---|---|
+| `wd-accordion` | `ui-ux-components/accordion-accessible.html` |
+| `wd-details` | `ui-ux-components/accordion.html` |
+| `wd-modal` | `ui-ux-components/modal.html` |
+| `wd-tabs` | `ui-ux-components/tabbing.html` |
+| `wd-tab-accordion` | `ui-ux-components/tab-to-accordion.html` |
+| `wd-radio` | `form-component/radio.html` |
+| `wd-main-nav` | `ui-ux-components/n-level-menu.html` |
+
+### Marking the code to merge
+
+In each demo page, mark the component's code with `data-library`. Everything unmarked is demo only and stays out of the library.
 
 ```html
-<div class="show-more" data-open="false">
-  <button type="button" class="show-more-button">Delivery details</button>
-  <div class="show-more-content"><p>Delivery takes 5 to 7 days.</p></div>
+<style>/* demo page only */</style>
+<style data-library="tabs">/* component CSS */</style>
+
+<script data-library="core">/* shared core, see below */</script>
+<script data-library="tabs">/* component JavaScript */</script>
+```
+
+To build the library, run `library/build.php` (see [its document](../library/README.md)). It joins the marked blocks of the chosen components and adds `core` once, before the other scripts. The order of the components must not matter. Never edit the files in `library/dist/`.
+
+### CSS rules
+
+- Never style `html`, `body`, `*` or bare elements. The only exception is a page scroll lock: `html:has(.wd-modal[open])`.
+- Never depend on a CSS reset, or on another component's CSS. Set `box-sizing`, `margin` and `font` where the component needs them.
+- Don't use `@layer`. Website CSS outside a layer would override the component.
+- Use the shared accent colour with a fallback, so one line can recolour the whole library: `var(--wd-accent, #1d4ed8)`.
+- Put overlays in the browser's top layer with `<dialog>` or `popover`; they need no `z-index`. Otherwise use: sticky elements 100, dropdowns 500, full-screen panels 1000.
+
+### JavaScript rules
+
+- The only global name is `wd`. Wrap everything else in a function.
+- Listen on the component, not on `document`. If `document` is needed, act only on the component's own class or attribute.
+- Never use `stopPropagation()` or `stopImmediatePropagation()`: they break other components.
+- Handle Esc only when the component is open.
+- Don't change `body` styles or add classes to `html` or `body`.
+
+### Shared core
+
+Components that need setup use this script. It starts every instance, prevents double setup and creates IDs. **It must be identical in every file**, so change it everywhere or nowhere.
+
+```js
+/* wd core: identical in every component. Include it once per page. */
+window.wd = window.wd || (function () {
+  var components = [], count = 0;
+
+  function start(component, container) {
+    var roots = Array.from(container.querySelectorAll(component.selector));
+    if (container.matches && container.matches(component.selector)) roots.unshift(container);
+    roots.forEach(function (root) {
+      if (root.dataset.wdReady) return;
+      root.dataset.wdReady = 'true';
+      component.setup(root);
+    });
+  }
+
+  return {
+    // Unique ID for ARIA links
+    id: function (prefix) {
+      var id;
+      do { id = 'wd-' + prefix + '-' + (++count); } while (document.getElementById(id));
+      return id;
+    },
+    // Register a component and start every instance on the page
+    add: function (selector, setup) {
+      var component = { selector: selector, setup: setup };
+      components.push(component);
+      if (document.readyState !== 'loading') start(component, document);
+      else document.addEventListener('DOMContentLoaded', function () { start(component, document); });
+    },
+    // Start all components inside HTML added later, for example by AJAX
+    init: function (container) {
+      components.forEach(function (component) { start(component, container || document); });
+    }
+  };
+})();
+```
+
+Skip the core when a component doesn't need it. The modal uses `document` listeners, and the radio button and minimal accordion have no JavaScript. One element can hold only one component that uses the core.
+
+### Example component
+
+This small show/hide component follows all the rules above. Use the same structure for new components.
+
+```html
+<div class="wd-show-more" data-open="false">
+  <button type="button" class="wd-show-more-button">Delivery details</button>
+  <div class="wd-show-more-content"><p>Delivery takes 5 to 7 days.</p></div>
 </div>
 
-<div class="show-more" data-open="true">
-  <button type="button" class="show-more-button">Return policy</button>
-  <div class="show-more-content"><p>Returns are free for 30 days.</p></div>
+<div class="wd-show-more" data-open="true">
+  <button type="button" class="wd-show-more-button">Return policy</button>
+  <div class="wd-show-more-content"><p>Returns are free for 30 days.</p></div>
 </div>
 ```
 
 ```css
-.show-more-button { min-height: 44px; padding: 0 1rem; font: inherit; }
-.show-more-button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.wd-show-more-button { min-height: 44px; padding: 0 1rem; font: inherit; }
+.wd-show-more-button:focus-visible { outline: 3px solid var(--wd-accent, #1d4ed8); outline-offset: 2px; }
+.wd-show-more-content { animation: wd-show-more-reveal .25s; }
+@keyframes wd-show-more-reveal { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } } /* uncovers from top to bottom */
+@media (prefers-reduced-motion: reduce) {
+  .wd-show-more-content { animation: none; }
+}
 ```
 
 ```js
-(function () {
-  var count = 0;
+wd.add('.wd-show-more', function (root) {
+  var button = root.querySelector('.wd-show-more-button');
+  var content = root.querySelector('.wd-show-more-content');
+  if (!button || !content) return;
 
-  function uniqueId(prefix) {
-    var id;
-    do { id = prefix + '-' + (++count); } while (document.getElementById(id));
-    return id;
+  if (!content.id) content.id = wd.id('show-more');
+  button.setAttribute('aria-controls', content.id);
+
+  function set(open) {
+    button.setAttribute('aria-expanded', open);
+    content.hidden = !open;
   }
 
-  function setup(root) {
-    if (root.dataset.ready) return; // already initialized
-    var button = root.querySelector('.show-more-button');
-    var content = root.querySelector('.show-more-content');
-    if (!button || !content) return;
-    root.dataset.ready = 'true';
-
-    if (!content.id) content.id = uniqueId('show-more');
-    button.setAttribute('aria-controls', content.id);
-
-    function set(open) {
-      button.setAttribute('aria-expanded', open);
-      content.hidden = !open;
-    }
-
-    button.addEventListener('click', function () {
-      set(button.getAttribute('aria-expanded') !== 'true');
-    });
-    set(root.dataset.open === 'true');
-  }
-
-  // Call again after adding HTML with AJAX: initShowMore(newElement)
-  function init(container) {
-    container = container || document;
-    if (container.matches && container.matches('.show-more')) setup(container);
-    container.querySelectorAll('.show-more').forEach(setup);
-  }
-
-  window.initShowMore = init;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { init(); });
-  } else {
-    init();
-  }
-})();
+  button.addEventListener('click', function () {
+    set(button.getAttribute('aria-expanded') !== 'true');
+  });
+  set(root.dataset.open === 'true');
+});
 ```
 
-## 3. Keep the code small
+After adding HTML to the page with AJAX, call `wd.init(newElement)`.
 
-- Write as little code as possible, so the CSS and JavaScript files stay small.
-- **Do not use JavaScript for anything CSS can do**, such as hover effects, animation, sticky position and responsive layout.
-- Use JavaScript only where behaviour or accessibility needs it, such as keyboard support or `aria-expanded`.
+## 5. Every component must have its own document
 
-## 4. HTML and CSS
+| Category | Component | Document |
+|---|---|---|
+| UI-UX | `ui-ux-components/<name>.html` | `docs/components/<name>.md` |
+| Form | `form-component/<name>.html` | `docs/components/<name>.md` |
+| Web | `web-components/<name>/` | `web-components/<name>/README.md` |
 
-- Start every class with the component name (`.tabs-button`, not `.button`), so it doesn't clash with the website's CSS.
-- Don't style bare elements such as `button` or `p` from a component. Limit the rule to the component: `.tabs-content p`.
+Web components are larger, so each one has its own folder that also holds its document.
+
+Each document needs these parts, in this order:
+
+1. What the component does, and its file
+2. How to use it, step by step
+3. A sample example that has been tested
+4. Options
+5. Accessibility: what the person using it must do or keep
+6. Limits or common problems, if any
+
+## 6. Every component must have a small transition
+
+- Give every component a small transition, wherever one is possible and useful. Nothing should jump or appear suddenly.
+- **Do not use the same transition everywhere.** Choose one that suits how the component behaves.
+- Keep it short, about .2s to .3s. It must never delay the visitor or hide content they need.
+- Use CSS, not JavaScript.
+- Turn it off under `prefers-reduced-motion: reduce`.
+- Check opening, closing and fast repeated clicks. Also check that hidden content can't be reached with the Tab key.
+
+Check this list before choosing, and add each new component:
+
+| Component | Transition |
+|---|---|
+| `wd-accordion`, `wd-details` | The panel slides open and closed, and the plus icon turns |
+| `wd-modal` | The window grows slightly as it fades in, or slides with an extra class. The background fades |
+| `wd-tabs` | The new panel fades in |
+| `wd-tab-accordion` | Slides as an accordion, fades as tabs |
+| `wd-radio` | The dot grows from the centre |
+| `wd-main-nav` | Desktop: the submenu drops down a little. Mobile: the panels slide sideways and the background fades |
+
+Variants of one component, such as the two accordions, should match each other.
+
+## 7. HTML and CSS
+
 - Avoid `!important` and long selectors, so each website can override the design.
-- Put colours and sizes that change per website in CSS variables on the component: `.tabs { --tabs-color: #1d4ed8; }`. Recheck contrast whenever a colour changes.
+- Put colours and sizes that change per website in CSS variables on the component. Recheck contrast whenever a colour changes.
 - Let the heading level change to suit the page. Style the class, not `h2` or `h3`.
 - Design for mobile first. Components should fill their container, not a fixed width.
+- Newer CSS is fine if older browsers still show usable content. Note the limit in the component's document.
 
-## 5. JavaScript
+## 8. JavaScript
 
-- Use plain JavaScript where possible. Ask the owner before adding a library.
-- Wrap the code in a function so it adds no global names, except one `init` function if AJAX content needs it.
+- Use plain JavaScript for our own components. Ready-made components may use jQuery, see below.
 - Do nothing, without errors, when the component is not on the page.
 - Set options with `data-*` attributes, so one script serves every variation.
-- Content must stay readable when JavaScript is off or fails.
+- Content must stay readable when JavaScript is off. Use `@media (scripting: none)` or `@media (scripting: enabled)` in the CSS.
 - Throttle work done on scroll and resize, or use `IntersectionObserver` and `ResizeObserver`.
 
-## 6. Performance and SEO
+### Ready-made components
+
+Plain JavaScript is not a hard rule. A ready-made component that is tested and has many options, such as Slick or Theia Sticky Sidebar, can be better than writing our own. The `web-components/` folder holds both custom and ready-made components.
+
+- Ask the owner before adding one that the spreadsheet doesn't name.
+- Put it in `web-components/<name>/` with its licence file and a `README.md`. Write its version, source and licence in the `README.md`.
+- Check that the licence allows use on client websites.
+- Keep all its files in the folder. Don't load them from a CDN.
+- Don't edit the original files. Put our settings, styles and fixes in separate files, so they stay easy to edit.
+- If it needs jQuery, say so in the `README.md`, and load jQuery only once per page.
+- It keeps its own class names and code style. The `wd-` prefix and the code rules in these notes apply only to the code we add.
+- It is not merged into the `wd` library. Add its files to the website separately.
+- It must still pass the accessibility check. If it fails, fix it with our own settings and code, or tell the owner.
+
+## 9. Performance and SEO
 
 - Keep important content in the HTML, not only in JavaScript, so search engines can read it.
 - Give every image a `width` and `height` to prevent layout shift.
@@ -121,7 +278,7 @@ This small show/hide component follows the rules above. Use the same structure f
 - Animate `transform` and `opacity` where possible.
 - Use real links with an `href` for anything that opens a page, including pagination.
 
-## 7. Security
+## 10. Security
 
 - Treat everything from a visitor as unsafe: form fields, URL parameters and stored values. Show it with `textContent`, not `innerHTML`, and use `htmlspecialchars()` in PHP.
 - Validate forms on the server as well. Browser validation only helps the visitor.
@@ -129,16 +286,26 @@ This small show/hide component follows the rules above. Use the same structure f
 - Never put passwords or API keys in the repository.
 - Don't record personal data in the user journey component.
 
-## 8. Before you finish
+## 11. Changing an existing component
+
+- Class names, `data-*` attributes and HTML structure may already be in use on websites. Change them only when needed, and tell the owner that the CSS, HTML and JavaScript must be copied again together.
+- Update the component's document and test its example in the same change.
+
+## 12. Before you finish
 
 - [ ] The accessibility check passes with no `FAIL` lines
 - [ ] Works fully with the keyboard only
 - [ ] Two or more instances work independently on one page, with no duplicate IDs
 - [ ] Works when added to the page later, if it can be used in AJAX content
-- [ ] No unnecessary code, and no JavaScript doing what CSS can do
+- [ ] No unnecessary code, and no JavaScript doing what CSS or HTML can do
+- [ ] The code is simple: another developer can read and edit it without help
+- [ ] Has a small transition that suits it, listed in section 6, and none under reduced motion
+- [ ] All names follow section 4, and the class prefix is in the list
+- [ ] Works on one page with all other components merged, and with Bootstrap loaded
 - [ ] No errors in the browser console
 - [ ] Works at 320px, tablet and desktop widths
 - [ ] Tested in Chrome, Edge, Firefox and Safari, or the untested ones are reported
 - [ ] Content is readable with JavaScript off
+- [ ] The component's document is complete, with a tested example
 - [ ] [COMPONENTS.md](COMPONENTS.md) is updated
 - [ ] `details.xlsx` is unchanged

@@ -15,7 +15,8 @@ This repository is a library of reusable website components. Each one must be ea
 3. **Accessibility is part of "done".** A component that fails the procedure in `docs/ACCESSIBILITY.md` is not finished.
 4. **Never overwrite watermark source images** in `web-components/watermark/*/source/`. Running a demo script rewrites files in `destination/`.
 5. **Do not edit vendor code** (`web-components/usa-map/usmap*.js`) without asking. Its licence restricts changes.
-6. **Commit or push only when the owner asks.**
+6. **Never edit `library/dist/`.** Change the component's page, then rebuild all projects with `php library/build.php`.
+7. **Commit or push only when the owner asks.**
 
 ## Where files go
 
@@ -25,16 +26,20 @@ This repository is a library of reusable website components. Each one must be ea
 | Form | `form-component/<name>.html` (the folder name is singular) |
 | Web | `web-components/<name>/`, a folder per component |
 
+Each component also has its own document with a tested example: `docs/components/<name>.md` for UI-UX and form components, `web-components/<name>/README.md` for web components.
+
 Use lowercase kebab-case names. Do not rename existing folders.
 
 ## Component conventions
 
 - One self-contained demo page per component, with its CSS and JavaScript in the same file, unless it needs server code or assets.
-- Plain HTML, CSS and JavaScript. No framework, build step or CDN. Ask before adding a dependency. The sheet itself names Slick for the slider and Theia for the sticky sidebar.
+- Our own components use plain HTML, CSS and JavaScript. No framework, build step or CDN.
+- Ready-made components are allowed, even with jQuery, and go in `web-components/<name>/`. The sheet names Slick and Theia; ask before adding any other. See "Ready-made components" in `docs/DEVELOPMENT-NOTES.md`.
 - Prefer native elements (`<button>`, `<dialog>`, `<select>`, `<input>`) to ARIA rebuilds.
-- Prefix classes with the component name (`.accordion-header`) so they don't clash with the host site.
+- Every component must work alone and merged into one library. Start all public names with `wd-` and the component name (`.wd-accordion-header`), and mark the code with `data-library`. See section 4 of `docs/DEVELOPMENT-NOTES.md`.
 - Support several instances on one page: initialize by class name or `data-*` attribute, never by ID. Follow the pattern in `docs/DEVELOPMENT-NOTES.md`.
 - Set options with `data-*` attributes, for example `data-single="true"`.
+- Give each component a small CSS transition that suits it, not the same one everywhere, and turn it off under reduced motion. See section 6 of `docs/DEVELOPMENT-NOTES.md`.
 - Keep content usable when JavaScript fails.
 - Comment the reason for non-obvious code, not what it does.
 - PHP: `declare(strict_types=1)`, PHP 8.0+, and paths built from `__DIR__`.
@@ -73,5 +78,5 @@ Use lowercase kebab-case names. Do not rename existing folders.
 1. Compare `details.xlsx` with `docs/COMPONENTS.md`, and read the owner's notes for the component.
 2. Check the pattern for that component in `docs/ACCESSIBILITY.md`.
 3. Build it, then run the automated and manual checks.
-4. Update the component's row in `docs/COMPONENTS.md`.
+4. Write or update the component's document, test its example, and update its row in `docs/COMPONENTS.md`.
 5. Report what you tested, what failed, and what still needs a person to check. Never claim a check you did not run.

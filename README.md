@@ -10,8 +10,13 @@ Reusable components for websites, grouped into three categories. Every component
 
 ## Use a component
 
+- **Instructions and examples:** see [docs/COMPONENTS.md](docs/COMPONENTS.md), which links to the document for each component.
 - **HTML components:** open the `.html` file in a browser, then copy its CSS, HTML and JavaScript into your project.
-- **Watermark (PHP 8.0+ with GD):** see `web-components/watermark/class/README.txt`.
+- **Watermark (PHP 8.0+ with GD):** see [its document](web-components/watermark/README.md).
+
+## Use many components
+
+Build one CSS file and one JavaScript file for each website, with the components you choose: see [library/README.md](library/README.md).
 
 ## Documentation
 

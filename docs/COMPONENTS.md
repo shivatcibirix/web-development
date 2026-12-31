@@ -1,6 +1,6 @@
 # Component status
 
-Last compared with `details.xlsx` on 2026-12-29. The spreadsheet decides what is wanted; this file tracks progress.
+Last compared with `details.xlsx` on 2026-12-31. The spreadsheet decides what is wanted; this file tracks progress.
 
 **Accessible** means every check in [ACCESSIBILITY.md](ACCESSIBILITY.md) passes, including a screen reader test by a person. No component has reached that yet.
 
@@ -8,11 +8,15 @@ Last compared with `details.xlsx` on 2026-12-29. The spreadsheet decides what is
 
 | Component | Location | Accessibility |
 |---|---|---|
-| Accordion, accessible | `ui-ux-components/accordion-accessible.html` | Agent checks pass; screen reader test outstanding |
-| Accordion, minimal | `ui-ux-components/accordion.html` | Agent checks pass; screen reader test outstanding |
-| Radio button | `form-component/radio.html` | Agent checks pass; screen reader test outstanding |
-| USA map | `web-components/usa-map/` | Fails, and the demo does not load |
-| Watermark | `web-components/watermark/` | Not applicable (server script) |
+| Accordion, accessible | `ui-ux-components/accordion-accessible.html` ([how to use](components/accordion.md)) | Agent checks pass in Chrome; screen reader test outstanding |
+| Accordion, minimal | `ui-ux-components/accordion.html` ([how to use](components/accordion.md)) | Agent checks pass in Chrome; screen reader test outstanding |
+| Modal box | `ui-ux-components/modal.html` ([how to use](components/modal.md)) | Agent checks pass in Chrome; screen reader test outstanding |
+| Tabbing | `ui-ux-components/tabbing.html` ([how to use](components/tabbing.md)) | Agent checks pass in Chrome; screen reader test outstanding |
+| Tab to accordion | `ui-ux-components/tab-to-accordion.html` ([how to use](components/tab-to-accordion.md)) | Agent checks pass in Chrome; screen reader test outstanding |
+| Radio button | `form-component/radio.html` ([how to use](components/radio-button.md)) | Agent checks pass in Chrome; screen reader test outstanding |
+| N-level menu, with mega menu | `ui-ux-components/n-level-menu.html` ([how to use](components/n-level-menu.md)) | Agent checks pass in Chrome; screen reader test outstanding |
+| USA map | `web-components/usa-map/` ([how to use](../web-components/usa-map/README.md)) | Fails, and the demo does not load |
+| Watermark | `web-components/watermark/` ([how to use](../web-components/watermark/README.md)) | Not applicable (server script) |
 
 ## Known issues
 
@@ -29,9 +33,6 @@ Last compared with `details.xlsx` on 2026-12-29. The spreadsheet decides what is
 
 | Component | Category | Owner's notes |
 |---|---|---|
-| Modal box | UI-UX | |
-| Tabbing | UI-UX | |
-| Tab to accordion | UI-UX | |
 | Marquee | UI-UX | |
 | Tooltip | UI-UX | Shows HTML content, clickable links and small images |
 | Range slider | UI-UX | |

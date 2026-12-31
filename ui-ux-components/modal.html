@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modal</title>
+<style data-library="modal">
+/* ---------- wd-modal ---------- */
+.wd-modal {
+  --wd-modal-width: 500px;
+  --wd-modal-speed: .3s;
+  --wd-modal-from: scale(.95); /* where the animation starts */
+
+  box-sizing: border-box;
+  margin: auto;
+  flex-direction: column;
+  width: var(--wd-modal-width);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent; /* becomes visible in high contrast mode */
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a1a;
+  box-shadow: 0 10px 25px rgb(0 0 0 / .2);
+  opacity: 0;
+  transform: var(--wd-modal-from);
+  transition: opacity var(--wd-modal-speed), transform var(--wd-modal-speed) cubic-bezier(.16, 1, .3, 1),
+              display var(--wd-modal-speed) allow-discrete, overlay var(--wd-modal-speed) allow-discrete;
+}
+.wd-modal[open] { display: flex; opacity: 1; transform: none; }
+
+/* Optional animations: add one of these classes */
+.wd-modal-slide-top    { --wd-modal-from: translateY(-50px); }
+.wd-modal-slide-bottom { --wd-modal-from: translateY(50px); }
+.wd-modal-slide-left   { --wd-modal-from: translateX(-60px); }
+.wd-modal-slide-right  { --wd-modal-from: translateX(60px); }
+
+.wd-modal::backdrop {
+  background: rgb(0 0 0 / .6);
+  opacity: 0;
+  transition: opacity .3s, display .3s allow-discrete, overlay .3s allow-discrete;
+}
+.wd-modal[open]::backdrop { opacity: 1; }
+
+@starting-style {
+  .wd-modal[open] { opacity: 0; transform: var(--wd-modal-from); }
+  .wd-modal[open]::backdrop { opacity: 0; }
+}
+
+/* Stop the page behind from scrolling */
+html:has(.wd-modal[open]) { overflow: hidden; }
+
+.wd-modal-header, .wd-modal-footer { display: flex; flex-shrink: 0; align-items: center; gap: .5rem; padding: .75rem 1.25rem; }
+.wd-modal-header { justify-content: space-between; border-bottom: 1px solid #e5e7eb; }
+.wd-modal-footer { flex-wrap: wrap; justify-content: flex-end; border-top: 1px solid #e5e7eb; }
+.wd-modal-title { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.wd-modal-body { padding: 1.25rem; overflow-y: auto; }
+
+.wd-modal-button { min-height: 44px; padding: 0 1rem; font: inherit; cursor: pointer; }
+.wd-modal-close { flex-shrink: 0; width: 44px; height: 44px; border: 0; background: none; color: #4b5563; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.wd-modal-close:hover { color: #111827; }
+.wd-modal-button:focus-visible, .wd-modal-close:focus-visible { outline: 3px solid var(--wd-accent, #1d4ed8); outline-offset: 2px; }
+.wd-modal-body:focus-visible { outline: 3px solid var(--wd-accent, #1d4ed8); outline-offset: -3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-modal, .wd-modal::backdrop { transition: none; }
+}
+
+/* Without JavaScript, show the content in the page */
+@media (scripting: none) {
+  .wd-modal { display: flex; position: static; opacity: 1; transform: none; margin: 1rem 0; max-width: 100%; }
+  [data-wd-modal-open], [data-wd-modal-close] { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Modal</h1>
+
+<!-- ---------- Modal HTML ----------
+     data-wd-modal-open on a button matches data-wd-modal on a dialog. Several buttons can open the same modal. -->
+<button type="button" class="wd-modal-button" data-wd-modal-open="delivery" aria-haspopup="dialog">Delivery details</button>
+<button type="button" class="wd-modal-button" data-wd-modal-open="returns" aria-haspopup="dialog">Return policy</button>
+
+<dialog class="wd-modal wd-modal-slide-top" data-wd-modal="delivery">
+  <div class="wd-modal-header">
+    <h2 class="wd-modal-title">Delivery details</h2>
+    <button type="button" class="wd-modal-close" data-wd-modal-close aria-label="Close">&times;</button>
+  </div>
+  <div class="wd-modal-body">
+    <p>Delivery takes 5 to 7 days.</p>
+  </div>
+  <div class="wd-modal-footer">
+    <button type="button" class="wd-modal-button" data-wd-modal-close>Cancel</button>
+    <button type="button" class="wd-modal-button">Confirm</button>
+  </div>
+</dialog>
+
+<dialog class="wd-modal wd-modal-slide-left" data-wd-modal="returns">
+  <div class="wd-modal-header">
+    <h2 class="wd-modal-title">Return policy</h2>
+    <button type="button" class="wd-modal-close" data-wd-modal-close aria-label="Close">&times;</button>
+  </div>
+  <div class="wd-modal-body">
+    <p>Returns are free for 30 days.</p>
+  </div>
+</dialog>
+</main>
+
+<!-- ---------- Modal JS ----------
+     <dialog> handles Esc, keeps focus inside and returns it on close.
+     One set of listeners serves every modal, including any added later. -->
+<script data-library="modal">
+/* ---------- wd-modal ---------- */
+(function () {
+  var pressed;
+
+  function open(button) {
+    var modal = document.querySelector('.wd-modal[data-wd-modal="' + CSS.escape(button.dataset.wdModalOpen) + '"]');
+    if (!modal) return;
+    var title = modal.querySelector('.wd-modal-title');
+    if (title && !modal.hasAttribute('aria-labelledby')) modal.setAttribute('aria-label', title.textContent.trim());
+
+    button.focus(); // Safari doesn't focus a clicked button, so focus could not return to it
+    modal.showModal();
+
+    // Let keyboard users scroll long content
+    var body = modal.querySelector('.wd-modal-body');
+    if (body && body.scrollHeight > body.clientHeight) body.tabIndex = 0;
+  }
+
+  // Remember where the press began, so selecting text and releasing outside doesn't close the modal
+  document.addEventListener('mousedown', function (e) { pressed = e.target; });
+
+  document.addEventListener('click', function (e) {
+    var opener = e.target.closest('[data-wd-modal-open]');
+    var closer = e.target.closest('[data-wd-modal-close]');
+    if (opener) open(opener);
+    else if (closer) closer.closest('.wd-modal').close();
+    else if (e.target === pressed && e.target.matches('.wd-modal')) pressed.close(); // backdrop
+  });
+})();
+</script>
+</body>
+</html>

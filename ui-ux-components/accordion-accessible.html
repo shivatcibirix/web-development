@@ -4,42 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accessible Accordion</title>
-<meta name="description" content="WCAG 2.2 compliant accordion following the WAI-ARIA Authoring Practices pattern.">
-
-<!-- Progressive enhancement: content stays visible if JS fails or is blocked -->
-<script>document.documentElement.classList.add('js');</script>
-
 <style>
-  .accordion { max-width: 640px; margin: 2rem auto; font-family: system-ui, sans-serif; color: #1a1a1a; }
-  .accordion-item { border-bottom: 1px solid #767676; }  /* 4.5:1 on white (WCAG 1.4.11) */
-  .accordion-heading { margin: 0; font-size: 1rem; }      /* keep real heading semantics */
+  /* Demo page only */
+  main { max-width: 640px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; }
+</style>
+<style data-library="accordion">
+/* ---------- wd-accordion ---------- */
+.wd-accordion-item { border-bottom: 1px solid #767676; }
+.wd-accordion-heading { margin: 0; font-size: 1rem; }
+.wd-accordion-header {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: .75rem 0; overflow: clip; /* the rotated icon must not widen the page */
+  border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.wd-accordion-header:focus-visible { outline: 3px solid var(--wd-accent, #1d4ed8); outline-offset: 2px; }
+.wd-accordion-panel { display: grid; }
+.wd-accordion-content { overflow: hidden; }
+.wd-accordion-content > :first-child { margin-top: 0; }
+.wd-accordion-content > :last-child { margin-bottom: 1rem; }
 
-  .accordion-header {
-    width: 100%; min-height: 44px; padding: .75rem 0;      /* target size (WCAG 2.5.8) */
-    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
-  }
-  .accordion-header:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; } /* WCAG 2.4.7 / 2.4.13 */
+/* Without JavaScript these rules don't apply, so all content stays visible */
+@media (scripting: enabled) {
+  .wd-accordion-header::after { content: "+"; content: "+" / ""; /* empty alt: not read aloud */ font-size: 1.25rem; transition: transform .25s; }
+  .wd-accordion-item.is-open > .wd-accordion-heading > .wd-accordion-header::after { transform: rotate(45deg); }
 
-  /* Icon is decorative: alt text after "/" hides it from screen readers */
-  .js .accordion-header::after { content: "+" / ""; font-size: 1.25rem; transition: transform .25s; }
-  .js .is-open .accordion-header::after { transform: rotate(45deg); }
-
-  /* Without JS: all content visible. With JS: collapsed panels are removed from the
-     accessibility tree and tab order via visibility (delayed so the animation still plays). */
-  .accordion-panel { display: grid; }
-  .js .accordion-panel {
-    grid-template-rows: 0fr; visibility: hidden;
-    transition: grid-template-rows .3s ease, visibility 0s linear .3s;
-  }
-  .js .is-open .accordion-panel { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
-  .accordion-content { overflow: hidden; }
-  .accordion-content > :last-child { margin-bottom: 1rem; }
-  .accordion-content p { line-height: 1.6; margin-top: 0; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .js .accordion-panel, .js .accordion-header::after { transition: none; }
-  }
+  /* visibility keeps closed content away from screen readers and the Tab key; its delay lets the animation play */
+  .wd-accordion-panel { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s, visibility 0s .3s; }
+  .wd-accordion-item.is-open > .wd-accordion-panel { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-accordion-header::after, .wd-accordion-panel { transition: none; }
+}
 </style>
 </head>
 <body>
@@ -47,122 +42,119 @@
 <h1>Accessible Accordion</h1>
 
 <!-- Paste as many accordions as you need: the script creates all IDs and ARIA links.
-     To link straight to a panel, give it your own unique ID: <div class="accordion-panel" id="returns"> then /page#returns -->
-<div class="accordion" data-single="false">
+     To link straight to a panel, give it your own unique ID: <div class="wd-accordion-panel" id="returns"> then /page#returns -->
+<div class="wd-accordion" data-single="false">
 
-  <div class="accordion-item is-open">
-    <h2 class="accordion-heading">
-      <button type="button" class="accordion-header">What is this?</button>
-    </h2>
-    <div class="accordion-panel">
-      <div class="accordion-content"><p>An accessible accordion that follows the WAI-ARIA Authoring Practices pattern.</p></div>
+  <div class="wd-accordion-item is-open">
+    <h2 class="wd-accordion-heading"><button type="button" class="wd-accordion-header">What is this?</button></h2>
+    <div class="wd-accordion-panel">
+      <div class="wd-accordion-content"><p>An accessible accordion that follows the WAI-ARIA Authoring Practices pattern.</p></div>
     </div>
   </div>
 
-  <div class="accordion-item">
-    <h2 class="accordion-heading">
-      <button type="button" class="accordion-header">Is the content indexable?</button>
-    </h2>
-    <div class="accordion-panel">
-      <div class="accordion-content"><p>Yes. All content is in the HTML source, so crawlers and no-JS users can read it.</p></div>
+  <div class="wd-accordion-item">
+    <h2 class="wd-accordion-heading"><button type="button" class="wd-accordion-header">Is the content indexable?</button></h2>
+    <div class="wd-accordion-panel">
+      <div class="wd-accordion-content"><p>Yes. All content is in the HTML source, so crawlers and no-JS users can read it.</p></div>
     </div>
   </div>
 
-  <div class="accordion-item">
-    <h2 class="accordion-heading">
-      <button type="button" class="accordion-header">Which keys are supported?</button>
-    </h2>
-    <div class="accordion-panel">
-      <div class="accordion-content"><p>Enter and Space toggle a panel. Arrow Up/Down, Home and End move between headers.</p></div>
+  <div class="wd-accordion-item">
+    <h2 class="wd-accordion-heading"><button type="button" class="wd-accordion-header">Which keys are supported?</button></h2>
+    <div class="wd-accordion-panel">
+      <div class="wd-accordion-content"><p>Enter and Space toggle a panel. Arrow Up/Down, Home and End move between headers.</p></div>
     </div>
   </div>
 
 </div>
 </main>
 
-<script>
-(function () {
-  var count = 0;
+<script data-library="core">
+/* wd core: identical in every component. Include it once per page. */
+window.wd = window.wd || (function () {
+  var components = [], count = 0;
 
-  function uniqueId(prefix) {
-    var id;
-    do { id = prefix + '-' + (++count); } while (document.getElementById(id));
-    return id;
-  }
-
-  function set(btn, open) {
-    btn.setAttribute('aria-expanded', open);
-    btn.closest('.accordion-item').classList.toggle('is-open', open);
-  }
-
-  function setup(acc) {
-    if (acc.dataset.ready) return; // already initialized
-    acc.dataset.ready = 'true';
-
-    var single  = acc.dataset.single === 'true';
-    var headers = Array.prototype.slice.call(acc.querySelectorAll('.accordion-header'));
-
-    headers.forEach(function (btn) {
-      var item  = btn.closest('.accordion-item');
-      var panel = item.querySelector('.accordion-panel');
-
-      // Link header and panel for screen readers, keeping any ID already in the markup
-      if (!btn.id) btn.id = uniqueId('accordion-header');
-      if (!panel.id) panel.id = uniqueId('accordion-panel');
-      btn.setAttribute('aria-controls', panel.id);
-      panel.setAttribute('role', 'group'); // not "region": repeated questions would create duplicate landmarks
-      panel.setAttribute('aria-labelledby', btn.id);
-
-      // Sync ARIA state with the initial markup
-      set(btn, item.classList.contains('is-open'));
-    });
-
-    // Native <button> already handles Enter and Space
-    acc.addEventListener('click', function (e) {
-      var btn = e.target.closest('.accordion-header');
-      if (!btn) return;
-      var open = btn.getAttribute('aria-expanded') !== 'true';
-      if (single && open) headers.forEach(function (b) { set(b, false); });
-      set(btn, open);
-    });
-
-    // Optional APG keyboard navigation between headers
-    acc.addEventListener('keydown', function (e) {
-      var i = headers.indexOf(document.activeElement);
-      if (i < 0) return;
-      var next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: headers.length - 1 }[e.key];
-      if (next === undefined) return;
-      e.preventDefault();
-      headers[(next + headers.length) % headers.length].focus();
+  function start(component, container) {
+    var roots = Array.from(container.querySelectorAll(component.selector));
+    if (container.matches && container.matches(component.selector)) roots.unshift(container);
+    roots.forEach(function (root) {
+      if (root.dataset.wdReady) return;
+      root.dataset.wdReady = 'true';
+      component.setup(root);
     });
   }
 
-  // Call again after adding HTML with AJAX: initAccordion(newElement)
-  function init(container) {
-    container = container || document;
-    if (container.matches && container.matches('.accordion')) setup(container);
-    container.querySelectorAll('.accordion').forEach(setup);
+  return {
+    // Unique ID for ARIA links
+    id: function (prefix) {
+      var id;
+      do { id = 'wd-' + prefix + '-' + (++count); } while (document.getElementById(id));
+      return id;
+    },
+    // Register a component and start every instance on the page
+    add: function (selector, setup) {
+      var component = { selector: selector, setup: setup };
+      components.push(component);
+      if (document.readyState !== 'loading') start(component, document);
+      else document.addEventListener('DOMContentLoaded', function () { start(component, document); });
+    },
+    // Start all components inside HTML added later, for example by AJAX
+    init: function (container) {
+      components.forEach(function (component) { start(component, container || document); });
+    }
+  };
+})();
+</script>
+<script data-library="accordion">
+/* ---------- wd-accordion ---------- */
+wd.add('.wd-accordion', function (root) {
+  var single  = root.dataset.single === 'true';
+  // :scope > leaves out accordions nested inside a panel
+  var headers = Array.from(root.querySelectorAll(':scope > .wd-accordion-item > .wd-accordion-heading > .wd-accordion-header'));
+
+  function set(header, open) {
+    header.setAttribute('aria-expanded', open);
+    header.closest('.wd-accordion-item').classList.toggle('is-open', open);
+  }
+
+  function toggle(header, open) {
+    if (single && open) headers.forEach(function (other) { set(other, false); });
+    set(header, open);
   }
 
   // Deep link: /page#returns opens the panel with that ID
-  function openFromHash() {
-    var target = location.hash && document.getElementById(location.hash.slice(1));
-    var item = target && target.closest('.accordion-item');
-    var btn = item && item.querySelector('.accordion-header');
-    if (!btn || btn.getAttribute('aria-expanded') === 'true') return;
-    btn.click();
-    target.scrollIntoView();
-  }
+  var target = location.hash && document.getElementById(location.hash.slice(1));
 
-  function start() { init(); openFromHash(); }
+  headers.forEach(function (header) {
+    var item  = header.closest('.wd-accordion-item');
+    var panel = item.querySelector('.wd-accordion-panel');
 
-  window.initAccordion = init;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start);
-  } else {
-    start();
-  }
-})();
+    if (!header.id) header.id = wd.id('accordion-header');
+    if (!panel.id) panel.id = wd.id('accordion-panel');
+    header.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('role', 'group'); // not "region": repeated questions would create duplicate landmarks
+    panel.setAttribute('aria-labelledby', header.id);
+    set(header, item.classList.contains('is-open'));
+
+    if (target === panel) {
+      toggle(header, true);
+      panel.scrollIntoView();
+    }
+  });
+
+  root.addEventListener('click', function (e) {
+    var header = e.target.closest('.wd-accordion-header');
+    if (headers.includes(header)) toggle(header, header.getAttribute('aria-expanded') !== 'true');
+  });
+
+  root.addEventListener('keydown', function (e) {
+    var i = headers.indexOf(e.target);
+    var next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: headers.length - 1 }[e.key];
+    if (i < 0 || next === undefined) return;
+    e.preventDefault();
+    headers[(next + headers.length) % headers.length].focus();
+  });
+});
 </script>
 
 <!-- Optional: only for genuine FAQ content. Keep text identical to the visible answers. -->
