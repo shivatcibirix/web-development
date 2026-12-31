@@ -1,6 +1,14 @@
 # Development notes
 
-Read these notes before building or changing any component. Sections 1 to 6 are the owner's requirements and apply to every component.
+Read these notes before building or changing any component. Sections 1 to 6 are the owner's requirements and apply to every component. The owner has also approved the rules marked **Decided** in the later sections.
+
+## Where each component goes
+
+- **`ui-ux-components`**: what the visitor sees and uses. Runs in the browser with HTML, CSS and JavaScript.
+- **`web-components`**: does a bigger task or adds functionality. Usually runs on the server, for example with PHP.
+- **`form-component`**: form fields, including any server code they need.
+
+If a component fits two folders, use the category in `details.xlsx`. Custom and ready-made components follow the same rule.
 
 ## 1. Every component must be accessible
 
@@ -207,7 +215,7 @@ After adding HTML to the page with AJAX, call `wd.init(newElement)`.
 | Form | `form-component/<name>.html` | `docs/components/<name>.md` |
 | Web | `web-components/<name>/` | `web-components/<name>/README.md` |
 
-Web components are larger, so each one has its own folder that also holds its document.
+Web components are larger, so each one has its own folder that also holds its document. Ready-made components do the same, in any category.
 
 Each document needs these parts, in this order:
 
@@ -217,6 +225,7 @@ Each document needs these parts, in this order:
 4. Options
 5. Accessibility: what the person using it must do or keep
 6. Limits or common problems, if any
+7. Version, with a short list of changes (see section 11)
 
 ## 6. Every component must have a small transition
 
@@ -248,6 +257,39 @@ Variants of one component, such as the two accordions, should match each other.
 - Design for mobile first. Components should fill their container, not a fixed width.
 - Newer CSS is fine if older browsers still show usable content. Note the limit in the component's document.
 
+### Browsers (Decided)
+
+Support the latest two versions of Chrome, Edge, Firefox and Safari, on computers and phones, including iPhone and Android.
+
+### Screen sizes (Decided)
+
+Use only these two widths. Each component uses one or both.
+
+| Screen | Starts at | CSS |
+|---|---|---|
+| Phone | 0 | No media query |
+| Tablet | 768px | `@media (min-width: 768px)` |
+| Desktop | 992px | `@media (min-width: 992px)` |
+
+### Shared design (Decided)
+
+All components should look like one family. Use these variables, always with the default value, so each component also works alone:
+
+| Variable | Default | Use |
+|---|---|---|
+| `--wd-accent` | `#1d4ed8` | Selected items, focus outline, main buttons |
+| `--wd-text` | `#1a1a1a` | Text |
+| `--wd-background` | `#fff` | Background |
+| `--wd-border` | `#e2e8f0` | Decorative lines only. Form field borders need 3:1 contrast |
+| `--wd-radius` | `8px` | Round corners |
+| `--wd-space` | `1rem` | Space inside and between items |
+
+```css
+.wd-example { padding: var(--wd-space, 1rem); border-radius: var(--wd-radius, 8px); }
+```
+
+A website changes them once for all components: `:root { --wd-accent: #b91c1c; }`. Add a new shared variable only when several components need it.
+
 ## 8. JavaScript
 
 - Use plain JavaScript for our own components. Ready-made components may use jQuery, see below.
@@ -256,12 +298,27 @@ Variants of one component, such as the two accordions, should match each other.
 - Content must stay readable when JavaScript is off. Use `@media (scripting: none)` or `@media (scripting: enabled)` in the CSS.
 - Throttle work done on scroll and resize, or use `IntersectionObserver` and `ResizeObserver`.
 
+### Words inside JavaScript (Decided)
+
+Websites can be in any language. Use English by default, and let the HTML change every word the script adds:
+
+```html
+<nav class="wd-example" data-close-text="Fermer">
+```
+
+```js
+var closeText = root.dataset.closeText || 'Close';
+```
+
+List these attributes under Options in the component's document. This includes hidden words for screen readers, such as `aria-label`.
+
 ### Ready-made components
 
-Plain JavaScript is not a hard rule. A ready-made component that is tested and has many options, such as Slick or Theia Sticky Sidebar, can be better than writing our own. The `web-components/` folder holds both custom and ready-made components.
+Plain JavaScript is not a hard rule. A ready-made component that is tested and has many options, such as Slick or Theia Sticky Sidebar, can be better than writing our own. Both `ui-ux-components/` and `web-components/` can hold custom and ready-made components.
 
 - Ask the owner before adding one that the spreadsheet doesn't name.
-- Put it in `web-components/<name>/` with its licence file and a `README.md`. Write its version, source and licence in the `README.md`.
+- Choose the folder by what the component does (see "Where each component goes"). Slick and Theia run in the browser, so they go in `ui-ux-components/`.
+- Give it its own folder, for example `ui-ux-components/slider/`, with its licence file and a `README.md`. Write its version, source and licence in the `README.md`.
 - Check that the licence allows use on client websites.
 - Keep all its files in the folder. Don't load them from a CDN.
 - Don't edit the original files. Put our settings, styles and fixes in separate files, so they stay easy to edit.
@@ -291,6 +348,19 @@ Plain JavaScript is not a hard rule. A ready-made component that is tested and h
 - Class names, `data-*` attributes and HTML structure may already be in use on websites. Change them only when needed, and tell the owner that the CSS, HTML and JavaScript must be copied again together.
 - Update the component's document and test its example in the same change.
 
+### Versions (Decided)
+
+Each component has its own version number, so you can see which websites have an old copy. Start at `1.0.0`.
+
+| Change | Example |
+|---|---|
+| Small fix, HTML stays the same | `1.0.0` to `1.0.1` |
+| New option, HTML stays the same | `1.0.1` to `1.1.0` |
+| The website must change its HTML | `1.1.0` to `2.0.0` |
+
+- Write the version in the first comment of the component's CSS and JavaScript: `/* wd-tabs 1.0.0 */`.
+- In the component's document, list each version with its date and what changed, newest first.
+
 ## 12. Before you finish
 
 - [ ] The accessibility check passes with no `FAIL` lines
@@ -303,9 +373,23 @@ Plain JavaScript is not a hard rule. A ready-made component that is tested and h
 - [ ] All names follow section 4, and the class prefix is in the list
 - [ ] Works on one page with all other components merged, and with Bootstrap loaded
 - [ ] No errors in the browser console
-- [ ] Works at 320px, tablet and desktop widths
-- [ ] Tested in Chrome, Edge, Firefox and Safari, or the untested ones are reported
+- [ ] Works at 320px, 768px and 992px, and uses only the screen sizes in section 7
+- [ ] Tested in the browsers listed in section 7, or the untested ones are reported
 - [ ] Content is readable with JavaScript off
+- [ ] Uses the shared design variables, and the HTML can change every word the script adds
+- [ ] The version number and list of changes are updated
 - [ ] The component's document is complete, with a tested example
 - [ ] [COMPONENTS.md](COMPONENTS.md) is updated
-- [ ] `details.xlsx` is unchanged
+- [ ] `details.xlsx` is unchanged by the developer or agent
+
+### Tests by a person (Decided)
+
+The owner or their team does these. An agent can't, so it must report them as outstanding.
+
+- [ ] iPhone with Safari, and an Android phone with Chrome: open, close, scroll and turn the phone
+- [ ] A screen reader, such as NVDA with Chrome or VoiceOver with Safari: names and open or closed states are read correctly
+- [ ] The design looks right
+
+### When a component is finished (Decided)
+
+A component is finished when the checks above pass, the tests by a person are done, and the owner approves it. Only then start the next component.

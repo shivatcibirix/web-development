@@ -14,7 +14,7 @@ This repository is a library of reusable website components. Each one must be ea
 2. **Suggest, don't add.** If you think a component is missing, tell the owner and wait for approval before building it.
 3. **Accessibility is part of "done".** A component that fails the procedure in `docs/ACCESSIBILITY.md` is not finished.
 4. **Never overwrite watermark source images** in `web-components/watermark/*/source/`. Running a demo script rewrites files in `destination/`.
-5. **Do not edit vendor code** (`web-components/usa-map/usmap*.js`) without asking. Its licence restricts changes.
+5. **Do not edit vendor code** (`ui-ux-components/usa-map/usmap*.js`) without asking. Its licence restricts changes.
 6. **Never edit `library/dist/`.** Change the component's page, then rebuild all projects with `php library/build.php`.
 7. **Commit or push only when the owner asks.**
 
@@ -28,13 +28,21 @@ This repository is a library of reusable website components. Each one must be ea
 
 Each component also has its own document with a tested example: `docs/components/<name>.md` for UI-UX and form components, `web-components/<name>/README.md` for web components.
 
+- **`ui-ux-components`**: what the visitor sees and uses. Runs in the browser with HTML, CSS and JavaScript.
+- **`web-components`**: does a bigger task or adds functionality. Usually runs on the server, for example with PHP.
+- **`form-component`**: form fields, including any server code they need.
+
+If a component fits two folders, use the category in `details.xlsx`.
+
+A ready-made component gets its own folder with a `README.md`, in any category.
+
 Use lowercase kebab-case names. Do not rename existing folders.
 
 ## Component conventions
 
 - One self-contained demo page per component, with its CSS and JavaScript in the same file, unless it needs server code or assets.
 - Our own components use plain HTML, CSS and JavaScript. No framework, build step or CDN.
-- Ready-made components are allowed, even with jQuery, and go in `web-components/<name>/`. The sheet names Slick and Theia; ask before adding any other. See "Ready-made components" in `docs/DEVELOPMENT-NOTES.md`.
+- Ready-made components are allowed, even with jQuery. The sheet names Slick and Theia, which go in `ui-ux-components/<name>/`; ask before adding any other. See "Ready-made components" in `docs/DEVELOPMENT-NOTES.md`.
 - Prefer native elements (`<button>`, `<dialog>`, `<select>`, `<input>`) to ARIA rebuilds.
 - Every component must work alone and merged into one library. Start all public names with `wd-` and the component name (`.wd-accordion-header`), and mark the code with `data-library`. See section 4 of `docs/DEVELOPMENT-NOTES.md`.
 - Support several instances on one page: initialize by class name or `data-*` attribute, never by ID. Follow the pattern in `docs/DEVELOPMENT-NOTES.md`.
@@ -80,3 +88,4 @@ Use lowercase kebab-case names. Do not rename existing folders.
 3. Build it, then run the automated and manual checks.
 4. Write or update the component's document, test its example, and update its row in `docs/COMPONENTS.md`.
 5. Report what you tested, what failed, and what still needs a person to check. Never claim a check you did not run.
+6. Wait for the owner's approval before starting the next component.

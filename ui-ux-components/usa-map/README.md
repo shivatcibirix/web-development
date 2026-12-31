@@ -2,7 +2,7 @@
 
 A clickable map of US states from Simplemaps.
 
-**Folder:** `web-components/usa-map/`
+**Folder:** `ui-ux-components/usa-map/`
 
 > **Not ready for live sites.** The script is marked "trial version", and `license.txt` limits trials to evaluation and prohibits modifying them. Confirm the licence first. The map also doesn't meet the accessibility standard yet.
 

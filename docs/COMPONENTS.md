@@ -15,8 +15,16 @@ Last compared with `details.xlsx` on 2026-12-31. The spreadsheet decides what is
 | Tab to accordion | `ui-ux-components/tab-to-accordion.html` ([how to use](components/tab-to-accordion.md)) | Agent checks pass in Chrome; screen reader test outstanding |
 | Radio button | `form-component/radio.html` ([how to use](components/radio-button.md)) | Agent checks pass in Chrome; screen reader test outstanding |
 | N-level menu, with mega menu | `ui-ux-components/n-level-menu.html` ([how to use](components/n-level-menu.md)) | Agent checks pass in Chrome; screen reader test outstanding |
-| USA map | `web-components/usa-map/` ([how to use](../web-components/usa-map/README.md)) | Fails, and the demo does not load |
+| USA map | `ui-ux-components/usa-map/` ([how to use](../ui-ux-components/usa-map/README.md)) | Fails, and the demo does not load |
 | Watermark | `web-components/watermark/` ([how to use](../web-components/watermark/README.md)) | Not applicable (server script) |
+
+## Older components to update
+
+These were built before some rules in [DEVELOPMENT-NOTES.md](DEVELOPMENT-NOTES.md). Update them only when the owner asks.
+
+- **All built components with the `wd-` prefix:** no version number yet, and only the accent colour is shared. Check that the code is simple enough to edit.
+- **Tab to accordion:** its script needs the simpler style most.
+- **N-level menu:** the words "Menu", "Close", "Back to" and "submenu" can't be changed from the HTML.
 
 ## Known issues
 
@@ -36,6 +44,7 @@ Last compared with `details.xlsx` on 2026-12-31. The spreadsheet decides what is
 | Marquee | UI-UX | |
 | Tooltip | UI-UX | Shows HTML content, clickable links and small images |
 | Range slider | UI-UX | |
+| Exit intent popup | UI-UX | |
 | Slider | UI-UX | Customise Slick so that it never needs updating |
 | Sidebar stick | UI-UX | Theia sticky |
 | Convert to WebP | Web | Script |

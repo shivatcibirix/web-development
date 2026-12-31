@@ -4,8 +4,8 @@ Reusable components for websites, grouped into three categories. Every component
 
 | Folder | Category | Sheet in `details.xlsx` |
 |---|---|---|
-| `ui-ux-components/` | Visual and interactive UI: accordion, tabs, modal | UI-UX Components |
-| `web-components/` | Site features and scripts: watermark, USA map | Web Components |
+| `ui-ux-components/` | Visual and interactive UI: accordion, tabs, modal, USA map | UI-UX Components |
+| `web-components/` | Site features and scripts: watermark | Web Components |
 | `form-component/` | Form controls: radio, checkbox, select | Form Components |
 
 ## Use a component
