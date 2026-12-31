@@ -14,7 +14,7 @@
 .wd-accordion-heading { margin: 0; font-size: 1rem; }
 .wd-accordion-header {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-  box-sizing: border-box; width: 100%; min-height: 44px; padding: .75rem 0; overflow: clip; /* the rotated icon must not widen the page */
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: .75rem 0; overflow: hidden; overflow: clip; /* the rotated icon must not widen the page */
   border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
 }
 .wd-accordion-header:focus-visible { outline: 3px solid var(--wd-accent, #1d4ed8); outline-offset: 2px; }
@@ -23,17 +23,20 @@
 .wd-accordion-content > :first-child { margin-top: 0; }
 .wd-accordion-content > :last-child { margin-bottom: 1rem; }
 
-/* Without JavaScript these rules don't apply, so all content stays visible */
-@media (scripting: enabled) {
-  .wd-accordion-header::after { content: "+"; content: "+" / ""; /* empty alt: not read aloud */ font-size: 1.25rem; transition: transform .25s; }
-  .wd-accordion-item.is-open > .wd-accordion-heading > .wd-accordion-header::after { transform: rotate(45deg); }
+/* The script adds data-wd-ready. Without JavaScript these rules don't apply, so all content stays visible. */
+.wd-accordion[data-wd-ready] .wd-accordion-header::after { content: "+"; content: "+" / ""; /* empty alt: not read aloud */ font-size: 1.25rem; transition: transform .25s; }
+.wd-accordion-item.is-open > .wd-accordion-heading > .wd-accordion-header::after { transform: rotate(45deg); }
 
-  /* visibility keeps closed content away from screen readers and the Tab key; its delay lets the animation play */
-  .wd-accordion-panel { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s, visibility 0s .3s; }
-  .wd-accordion-item.is-open > .wd-accordion-panel { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+/* visibility keeps closed content away from screen readers and the Tab key; its delay lets the animation play */
+.wd-accordion[data-wd-ready] .wd-accordion-panel { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s, visibility 0s .3s; }
+.wd-accordion[data-wd-ready] .wd-accordion-item.is-open > .wd-accordion-panel { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+
+/* Newer browsers: avoid a flash of every panel before the script runs */
+@media (scripting: enabled) {
+  .wd-accordion:not([data-wd-ready]) > .wd-accordion-item:not(.is-open) > .wd-accordion-panel { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wd-accordion-header::after, .wd-accordion-panel { transition: none; }
+  .wd-accordion[data-wd-ready] .wd-accordion-header::after, .wd-accordion[data-wd-ready] .wd-accordion-panel { transition: none; }
 }
 </style>
 </head>

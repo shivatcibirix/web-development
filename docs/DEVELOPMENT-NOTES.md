@@ -259,7 +259,35 @@ Variants of one component, such as the two accordions, should match each other.
 
 ### Browsers (Decided)
 
-Support the latest two versions of Chrome, Edge, Firefox and Safari, on computers and phones, including iPhone and Android.
+Every component must work in older browsers, but not very old ones. It must work perfectly in Safari on iPhone, iPad and Mac.
+
+| Browser | Oldest version | Released |
+|---|---|---|
+| Safari on iPhone, iPad and Mac | 15.4 | March 2022 |
+| Chrome and Edge, on computers and Android | 100 | March 2022 |
+| Firefox | 98 | March 2022 |
+
+**In the oldest versions**, everything must open, close, work with the keyboard and be readable. Only extras, such as an animation, may be missing.
+
+Before using a newer feature, check its versions on [caniuse.com](https://caniuse.com). If it is newer than the table, use it only for extras, or add a fallback:
+
+| Feature | Safari | Rule |
+|---|---|---|
+| `@media (scripting)` | 17 | Never use it to open, close or hide content that must work. Use `[data-wd-ready]`, which the script adds. It may only prevent a flash of content before the script runs |
+| `popover` | 17 on Mac, 18.3 on iPhone | Needs a fallback |
+| `content: "+" / ""` | 17.4 | Write `content: "+";` before it, or the icon is missing |
+| `overflow: clip` | 16 | Write `overflow: hidden;` before it |
+| `@starting-style`, `allow-discrete` | 17.5 | Animation only |
+| `::details-content` | 18.4 | Animation only |
+
+`:has()` works in Safari 15.4, but needs Chrome 105 and Firefox 121, so use it only for extras.
+
+**Safari on iPhone and Mac:**
+
+- Clicking a button doesn't focus it. If focus must return to the button, call `button.focus()` first.
+- Use `100dvh` for full-height panels, with `100vh` before it, because the address bar changes the height.
+- Form fields need a font size of at least 16px, or the iPhone zooms in.
+- Nothing may work only on hover, because phones have no hover.
 
 ### Screen sizes (Decided)
 
@@ -295,7 +323,7 @@ A website changes them once for all components: `:root { --wd-accent: #b91c1c; }
 - Use plain JavaScript for our own components. Ready-made components may use jQuery, see below.
 - Do nothing, without errors, when the component is not on the page.
 - Set options with `data-*` attributes, so one script serves every variation.
-- Content must stay readable when JavaScript is off. Use `@media (scripting: none)` or `@media (scripting: enabled)` in the CSS.
+- Content must stay readable when JavaScript is off. Hide or close content only after the script has added `data-wd-ready`. Use `@media (scripting)` only for extras, see section 7.
 - Throttle work done on scroll and resize, or use `IntersectionObserver` and `ResizeObserver`.
 
 ### Words inside JavaScript (Decided)
@@ -387,6 +415,8 @@ Each component has its own version number, so you can see which websites have an
 The owner or their team does these. An agent can't, so it must report them as outstanding.
 
 - [ ] iPhone with Safari, and an Android phone with Chrome: open, close, scroll and turn the phone
+- [ ] Safari on a Mac: mouse and keyboard
+- [ ] An older Safari, 15.4 or 16, on a real device or a testing service
 - [ ] A screen reader, such as NVDA with Chrome or VoiceOver with Safari: names and open or closed states are read correctly
 - [ ] The design looks right
 

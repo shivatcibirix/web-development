@@ -8,15 +8,17 @@ Last compared with `details.xlsx` on 2026-12-31. The spreadsheet decides what is
 
 | Component | Location | Accessibility |
 |---|---|---|
-| Accordion, accessible | `ui-ux-components/accordion-accessible.html` ([how to use](components/accordion.md)) | Agent checks pass in Chrome; screen reader test outstanding |
-| Accordion, minimal | `ui-ux-components/accordion.html` ([how to use](components/accordion.md)) | Agent checks pass in Chrome; screen reader test outstanding |
-| Modal box | `ui-ux-components/modal.html` ([how to use](components/modal.md)) | Agent checks pass in Chrome; screen reader test outstanding |
-| Tabbing | `ui-ux-components/tabbing.html` ([how to use](components/tabbing.md)) | Agent checks pass in Chrome; screen reader test outstanding |
-| Tab to accordion | `ui-ux-components/tab-to-accordion.html` ([how to use](components/tab-to-accordion.md)) | Agent checks pass in Chrome; screen reader test outstanding |
-| Radio button | `form-component/radio.html` ([how to use](components/radio-button.md)) | Agent checks pass in Chrome; screen reader test outstanding |
-| N-level menu, with mega menu | `ui-ux-components/n-level-menu.html` ([how to use](components/n-level-menu.md)) | Agent checks pass in Chrome; screen reader test outstanding |
+| Accordion, accessible | `ui-ux-components/accordion-accessible.html` ([how to use](components/accordion.md)) | Agent checks pass in the browsers below; tests by a person outstanding |
+| Accordion, minimal | `ui-ux-components/accordion.html` ([how to use](components/accordion.md)) | Agent checks pass in the browsers below; tests by a person outstanding |
+| Modal box | `ui-ux-components/modal.html` ([how to use](components/modal.md)) | Agent checks pass in the browsers below; tests by a person outstanding |
+| Tabbing | `ui-ux-components/tabbing.html` ([how to use](components/tabbing.md)) | Agent checks pass in the browsers below; tests by a person outstanding |
+| Tab to accordion | `ui-ux-components/tab-to-accordion.html` ([how to use](components/tab-to-accordion.md)) | Agent checks pass in the browsers below; tests by a person outstanding |
+| Radio button | `form-component/radio.html` ([how to use](components/radio-button.md)) | Agent checks pass in the browsers below; tests by a person outstanding |
+| N-level menu, with mega menu | `ui-ux-components/n-level-menu.html` ([how to use](components/n-level-menu.md)) | Agent checks pass in the browsers below; tests by a person outstanding |
 | USA map | `ui-ux-components/usa-map/` ([how to use](../ui-ux-components/usa-map/README.md)) | Fails, and the demo does not load |
 | Watermark | `web-components/watermark/` ([how to use](../web-components/watermark/README.md)) | Not applicable (server script) |
+
+**Browsers tested by an agent on 2026-12-31**, on Windows: current Chrome, Firefox 162 and WebKit 27.2, and the older Chrome 101, Firefox 98 and WebKit 15.4. WebKit is the engine behind Safari, but it is not Safari itself, so real iPhone, iPad and Mac tests are still needed.
 
 ## Older components to update
 

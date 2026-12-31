@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab to Accordion, simple version</title>
+<!-- For comparison with tab-to-accordion.html. The component's style and script have no data-library
+     attribute yet, because the library build doesn't allow two files with the same component name. -->
+<style>
+/* wd-tab-accordion 1.0.0 */
+
+/* ---------- 1. Box, titles and panels ---------- */
+.wd-tab-accordion {
+  --wd-tab-accordion-padding: 1.25rem; /* space around the text */
+
+  margin: var(--wd-space, 1rem) 0;
+  border: 1px solid var(--wd-border, #e2e8f0);
+  border-radius: var(--wd-radius, 8px);
+  background: var(--wd-background, #fff);
+  color: var(--wd-text, #1a1a1a);
+}
+
+.wd-tab-accordion-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* A line above every title except the first */
+.wd-tab-accordion-title ~ .wd-tab-accordion-title {
+  border-top: 1px solid var(--wd-border, #e2e8f0);
+}
+
+.wd-tab-accordion-panel {
+  padding: var(--wd-tab-accordion-padding);
+}
+
+/* No extra space above the first item or below the last item in a panel */
+:is(.wd-tab-accordion-panel, .wd-tab-accordion-content) > :first-child { margin-top: 0; }
+:is(.wd-tab-accordion-panel, .wd-tab-accordion-content) > :last-child { margin-bottom: 0; }
+
+/* The script adds the role, and puts the text in a "content" element.
+   From then on, "content" has the left and right space. */
+.wd-tab-accordion-panel[role] { padding-inline: 0; }
+.wd-tab-accordion-content { padding-inline: var(--wd-tab-accordion-padding); }
+
+
+/* ---------- 2. Buttons (the script creates them from the titles) ---------- */
+.wd-tab-accordion-button {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .5rem var(--wd-tab-accordion-padding);
+  overflow: hidden; /* for Safari 15 */
+  overflow: clip; /* the turned plus icon must not make the page wider */
+  border: 0;
+  border-radius: var(--wd-radius, 8px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wd-tab-accordion-button:focus-visible,
+.wd-tab-accordion-panel:focus-visible {
+  outline: 3px solid var(--wd-accent, #1d4ed8);
+  outline-offset: -3px;
+}
+
+
+/* ---------- 3. Accordion (small screens): panels have role="group" ---------- */
+
+/* Plus icon. It turns into an x when the item is open. */
+.wd-tab-accordion-button[aria-expanded]::after {
+  content: "+";
+  content: "+" / ""; /* the empty text stops screen readers from reading "plus" */
+  font-size: 1.25rem;
+  transition: transform .25s;
+}
+.wd-tab-accordion-button[aria-expanded="true"]::after {
+  transform: rotate(45deg);
+}
+
+/* Closed panel. The row grows from 0fr to 1fr, which makes the panel slide open.
+   "visibility" keeps closed text away from screen readers and the Tab key.
+   It waits .3s when closing, so the slide can be seen. */
+.wd-tab-accordion-panel[role="group"] {
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 0;
+  visibility: hidden;
+  transition: grid-template-rows .3s, padding .3s, visibility 0s .3s;
+}
+
+/* Open panel */
+.wd-tab-accordion-panel[role="group"].is-open {
+  grid-template-rows: 1fr;
+  padding-block: var(--wd-tab-accordion-padding);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.wd-tab-accordion-panel[role="group"] > .wd-tab-accordion-content {
+  overflow: hidden;
+}
+
+
+/* ---------- 4. Tabs (wide screens): the script adds the class "is-tabs" ---------- */
+.wd-tab-accordion.is-tabs > .wd-tab-accordion-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 6px 0;
+  border-bottom: 1px solid var(--wd-border, #e2e8f0);
+  border-radius: var(--wd-radius, 8px) var(--wd-radius, 8px) 0 0;
+  background: #f8fafc;
+}
+
+.wd-tab-accordion-button[role="tab"] {
+  width: auto;
+  border-radius: 6px 6px 0 0;
+  color: #475569;
+  font-weight: 500;
+}
+.wd-tab-accordion-button[aria-selected="false"]:hover {
+  color: #0f172a;
+}
+
+/* Selected tab. The underline shows it without using only colour. */
+.wd-tab-accordion-button[aria-selected="true"] {
+  background: var(--wd-background, #fff);
+  color: var(--wd-accent, #1d4ed8);
+  text-decoration: underline 3px;
+  text-underline-offset: 6px;
+}
+
+/* The open panel fades in, the others are hidden */
+.wd-tab-accordion-panel[role="tabpanel"] {
+  animation: wd-tab-accordion-fade .3s;
+}
+.wd-tab-accordion-panel[role="tabpanel"]:not(.is-open) {
+  display: none;
+}
+@keyframes wd-tab-accordion-fade {
+  from { opacity: 0; }
+}
+
+
+/* ---------- 5. Special cases ---------- */
+
+/* Before the script starts: show only the first panel, so the page doesn't jump */
+@media (scripting: enabled) {
+  .wd-tab-accordion:not([data-wd-ready]) > .wd-tab-accordion-panel ~ .wd-tab-accordion-panel { display: none; }
+}
+
+/* JavaScript is off: show normal titles and all the text */
+@media (scripting: none) {
+  .wd-tab-accordion-title { padding: var(--wd-tab-accordion-padding) var(--wd-tab-accordion-padding) 0; }
+}
+
+/* The visitor has turned animations off on their device */
+@media (prefers-reduced-motion: reduce) {
+  .wd-tab-accordion-button[aria-expanded]::after,
+  .wd-tab-accordion-panel[role] {
+    transition: none;
+    animation: none;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Tab to Accordion, simple version</h1>
+
+<!-- Tabs from 768px, an accordion below it. Each title is followed by its panel.
+     The script turns the titles into buttons and adds all IDs, roles and ARIA links. -->
+<div class="wd-tab-accordion" data-label="Product information">
+  <h2 class="wd-tab-accordion-title">Overview</h2>
+  <div class="wd-tab-accordion-panel">
+    <p>General information about the product.</p>
+  </div>
+
+  <h2 class="wd-tab-accordion-title">Delivery</h2>
+  <div class="wd-tab-accordion-panel">
+    <p>Delivery takes 5 to 7 days. <a href="#delivery">Read more about delivery</a></p>
+  </div>
+
+  <h2 class="wd-tab-accordion-title">Returns</h2>
+  <div class="wd-tab-accordion-panel">
+    <p>Returns are free for 30 days.</p>
+  </div>
+</div>
+</main>
+
+<!-- Shared helper, the same in every component. You don't need to edit it. -->
+<script data-library="core">
+/* wd core: identical in every component. Include it once per page. */
+window.wd = window.wd || (function () {
+  var components = [], count = 0;
+
+  function start(component, container) {
+    var roots = Array.from(container.querySelectorAll(component.selector));
+    if (container.matches && container.matches(component.selector)) roots.unshift(container);
+    roots.forEach(function (root) {
+      if (root.dataset.wdReady) return;
+      root.dataset.wdReady = 'true';
+      component.setup(root);
+    });
+  }
+
+  return {
+    // Unique ID for ARIA links
+    id: function (prefix) {
+      var id;
+      do { id = 'wd-' + prefix + '-' + (++count); } while (document.getElementById(id));
+      return id;
+    },
+    // Register a component and start every instance on the page
+    add: function (selector, setup) {
+      var component = { selector: selector, setup: setup };
+      components.push(component);
+      if (document.readyState !== 'loading') start(component, document);
+      else document.addEventListener('DOMContentLoaded', function () { start(component, document); });
+    },
+    // Start all components inside HTML added later, for example by AJAX
+    init: function (container) {
+      components.forEach(function (component) { start(component, container || document); });
+    }
+  };
+})();
+</script>
+
+<script>
+/* wd-tab-accordion 1.0.0 */
+
+// This function runs once for every tab accordion on the page. "root" is that tab accordion.
+wd.add('.wd-tab-accordion', function (root) {
+
+  // ---------- 1. Find the titles and panels ----------
+
+  // ":scope >" finds only direct children, so a tab accordion inside a panel is not mixed with this one
+  var titles = Array.from(root.querySelectorAll(':scope > .wd-tab-accordion-title'));
+  var panels = Array.from(root.querySelectorAll(':scope > .wd-tab-accordion-panel'));
+
+  if (titles.length === 0 || titles.length !== panels.length) {
+    console.warn('wd-tab-accordion: each title needs one panel', root);
+    return;
+  }
+
+
+  // ---------- 2. Read the options from the HTML ----------
+
+  // data-tabs-from="992": the screen width where tabs start
+  var tabsFrom = parseInt(root.dataset.tabsFrom) || 768;
+  var wideScreen = window.matchMedia('(min-width: ' + tabsFrom + 'px)');
+
+  function isTabs() {
+    return wideScreen.matches;
+  }
+
+  // data-start="2": the item that is open first. JavaScript counts from 0, so item 2 is number 1.
+  var NONE = -1; // no item is open
+  var openItem = 0;
+  var startItem = parseInt(root.dataset.start) - 1;
+  if (titles[startItem]) {
+    openItem = startItem;
+  }
+
+
+  // ---------- 3. Create the tab bar and the buttons ----------
+
+  var tabBar = document.createElement('div');
+  tabBar.className = 'wd-tab-accordion-nav';
+  tabBar.setAttribute('role', 'tablist');
+  if (root.dataset.label) {
+    tabBar.setAttribute('aria-label', root.dataset.label);
+  }
+  root.prepend(tabBar);
+
+  var buttons = titles.map(function (title, i) {
+    var button = createButton(title);
+    wrapContent(panels[i]);
+    connect(button, panels[i]);
+    button.addEventListener('click', function () {
+      clickItem(i);
+    });
+    return button;
+  });
+
+  // Make a button with the text of the title
+  function createButton(title) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'wd-tab-accordion-button';
+    moveContent(title, button);
+    return button;
+  }
+
+  // Put the panel's content in one element, because the CSS needs it to slide the panel
+  function wrapContent(panel) {
+    var content = document.createElement('div');
+    content.className = 'wd-tab-accordion-content';
+    moveContent(panel, content);
+    panel.append(content);
+  }
+
+  function moveContent(from, to) {
+    while (from.firstChild) {
+      to.append(from.firstChild);
+    }
+  }
+
+  // Tell screen readers which button belongs to which panel
+  function connect(button, panel) {
+    button.id = wd.id('tab-accordion-button');
+    if (!panel.id) {
+      panel.id = wd.id('tab-accordion-panel');
+    }
+    button.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('aria-labelledby', button.id);
+  }
+
+
+  // ---------- 4. Open and close items ----------
+
+  function clickItem(number) {
+    var alreadyOpen = (number === openItem);
+
+    if (alreadyOpen && !isTabs()) {
+      showItem(NONE); // clicking an open accordion item closes it
+    } else {
+      showItem(number);
+    }
+    keepOnScreen(buttons[number]);
+  }
+
+  // Open one item and close all the others
+  function showItem(number) {
+    openItem = number;
+
+    buttons.forEach(function (button, i) {
+      var isOpen = (i === number);
+
+      // The CSS shows the panel that has the class "is-open"
+      panels[i].classList.toggle('is-open', isOpen);
+
+      if (isTabs()) {
+        button.setAttribute('aria-selected', isOpen); // tells screen readers which tab is selected
+        button.tabIndex = isOpen ? 0 : -1;            // the Tab key reaches only the selected tab
+      } else {
+        button.setAttribute('aria-expanded', isOpen); // tells screen readers: open or closed
+        button.tabIndex = 0;                          // the Tab key reaches every title
+      }
+    });
+  }
+
+  // When a long panel above closes, the clicked title can move off the top of the screen.
+  // So watch it for 0.4 seconds, a little longer than the CSS transition, and scroll back to it.
+  function keepOnScreen(button) {
+    var endTime = performance.now() + 400;
+
+    function check() {
+      if (button.getBoundingClientRect().top < 0) {
+        button.scrollIntoView({ behavior: 'instant' });
+      }
+      if (performance.now() < endTime) {
+        requestAnimationFrame(check); // check again when the browser draws the next frame
+      }
+    }
+    check();
+  }
+
+
+  // ---------- 5. Change between tabs and accordion ----------
+
+  // Tabs: all buttons are in the tab bar
+  function showAsTabs() {
+    root.classList.add('is-tabs');
+    tabBar.hidden = false;
+
+    buttons.forEach(function (button, i) {
+      tabBar.append(button);
+      titles[i].hidden = true;
+      button.setAttribute('role', 'tab');
+      button.removeAttribute('aria-expanded');
+      panels[i].setAttribute('role', 'tabpanel');
+      panels[i].tabIndex = 0;
+    });
+
+    if (openItem === NONE) {
+      openItem = 0; // one tab must always be open
+    }
+  }
+
+  // Accordion: each button is inside its own title
+  function showAsAccordion() {
+    root.classList.remove('is-tabs');
+    tabBar.hidden = true;
+
+    buttons.forEach(function (button, i) {
+      titles[i].append(button);
+      titles[i].hidden = false;
+      button.removeAttribute('role');
+      button.removeAttribute('aria-selected');
+      panels[i].setAttribute('role', 'group');
+      panels[i].removeAttribute('tabindex');
+    });
+  }
+
+  function updateLayout() {
+    var focused = document.activeElement;
+
+    if (isTabs()) {
+      showAsTabs();
+    } else {
+      showAsAccordion();
+    }
+    showItem(openItem);
+
+    // Moving a button removes the keyboard focus from it, so give it back
+    if (buttons.includes(focused)) {
+      focused.focus();
+    }
+  }
+
+
+  // ---------- 6. Keyboard: arrow keys, Home and End change tabs ----------
+
+  tabBar.addEventListener('keydown', function (event) {
+    var current = buttons.indexOf(event.target);
+    var last = buttons.length - 1;
+    var next;
+
+    if (event.key === 'ArrowRight') {
+      next = current + 1;
+    } else if (event.key === 'ArrowLeft') {
+      next = current - 1;
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = last;
+    } else {
+      return; // all other keys work as normal
+    }
+
+    // After the last tab go to the first, and before the first go to the last
+    if (next > last) {
+      next = 0;
+    }
+    if (next < 0) {
+      next = last;
+    }
+
+    event.preventDefault(); // stop the page from scrolling
+    showItem(next);
+    buttons[next].focus();
+  });
+
+
+  // ---------- 7. Start ----------
+
+  updateLayout();
+  wideScreen.addEventListener('change', updateLayout); // runs when the screen passes the "tabs from" width
+});
+</script>
+</body>
+</html>

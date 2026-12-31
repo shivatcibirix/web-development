@@ -13,7 +13,7 @@
 .wd-details { border-bottom: 1px solid #ddd; interpolate-size: allow-keywords; /* lets height animate to auto */ }
 .wd-details-header {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-  box-sizing: border-box; min-height: 44px; padding: .5rem 0; overflow: clip; /* the rotated icon must not widen the page */
+  box-sizing: border-box; min-height: 44px; padding: .5rem 0; overflow: hidden; overflow: clip; /* the rotated icon must not widen the page */
   list-style: none; cursor: pointer;
 }
 .wd-details-header::-webkit-details-marker { display: none; }
